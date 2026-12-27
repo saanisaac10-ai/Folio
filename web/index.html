@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ink">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>folio. — Article of the Day</title>
+
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:" />
+  <style>/*TAILWIND*/</style>
+  <style>
+    /* =========================================================================
+       1. EDITORIAL PAPER & STARK INK THEME TOKENS
+       ========================================================================= */
+    :root {
+      --fill: #C32C53;                       /* buttons: white text sits on this */
+      --molten: linear-gradient(90deg, #2E1E91, #9D2A69 32%, #C32C53 55%, #E5581F 78%, #EBAE39);
+    }
+    [data-theme="ink"] {
+      --bg: #05020D; --bg-elevated: #151024; --bg-card: #0F0A1C;
+      --ink: #F6F1F4; --ink-soft: #BDB5C8; --ink-muted: #8D859E;
+      --rule: rgba(214, 200, 255, 0.15);
+      --red: #EBAE39; --red-soft: rgba(235, 174, 57, 0.15); --hl-bg: rgba(195, 44, 83, 0.20);
+      --dock-bg: #F6F1F4; --dock-ink: #05020D;
+      --shadow-float: 0 20px 48px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(214, 200, 255, 0.14);
+    }
+    [data-theme="paper"] {
+      --bg: #F5F2F4; --bg-elevated: #EAE5EB; --bg-card: #FCFAFB;
+      --ink: #05020D; --ink-soft: #494353; --ink-muted: #6B6476;
+      --rule: rgba(46, 30, 145, 0.17);
+      --red: #B8274C; --red-soft: rgba(195, 44, 83, 0.11); --hl-bg: rgba(195, 44, 83, 0.08);
+      --dock-bg: #05020D; --dock-ink: #F6F1F4;
+      --shadow-float: 0 18px 44px -10px rgba(5, 2, 13, 0.24), 0 0 0 1px rgba(46, 30, 145, 0.12);
+    }
+
+    /* =========================================================================
+       2. BASE EDITORIAL TYPOGRAPHY & LAYOUT
+       ========================================================================= */
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', -apple-system, sans-serif;
+      transition: background-color 0.28s ease, color 0.28s ease;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Vertical rotated margin labels (9read. signature detail) */
+    .vertical-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      letter-spacing: 0.08em;
+    }
+
+    /* Editorial 64ch reading column */
+    .editorial-col {
+      max-width: 64ch;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Magazine-grade drop cap on opening paragraph */
+    .drop-cap::first-letter {
+      float: left;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 3.6em;
+      line-height: 0.80;
+      padding-right: 0.14em;
+      padding-top: 0.06em;
+      font-weight: 500;
+      color: var(--red);
+    }
+
+    /* One-tap paragraph highlight */
+    .para-block {
+      position: relative;
+      cursor: pointer;
+      padding: 6px 12px;
+      margin-left: -12px;
+      margin-right: -12px;
+      border-left: 2px solid transparent;
+      border-radius: 0 4px 4px 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .para-block:hover {
+      border-left-color: var(--rule);
+    }
+
+    .para-block.is-saved {
+      background-color: var(--hl-bg);
+      border-left-color: var(--red);
+    }
+
+    /* Inline footnote button */
+    .fn-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65em;
+      font-weight: 500;
+      vertical-align: super;
+      line-height: 1;
+      padding: 2px 5px;
+      margin: 0 2px;
+      border-radius: 3px;
+      background-color: var(--red-soft);
+      color: var(--red);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .fn-trigger:hover {
+      background-color: var(--fill);
+      color: #fff;
+    }
+
+    /* Floating Bottom Pill Dock */
+    #bottom-dock {
+      background-color: var(--dock-bg);
+      color: var(--dock-ink);
+      box-shadow: var(--shadow-float);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    #bottom-dock.dock-hidden {
+      transform: translateY(140%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Popover surface */
+    .popover-card {
+      background-color: var(--bg-card);
+      color: var(--ink);
+      box-shadow: var(--shadow-float);
+    }
+
+    /* Voice recording pulse */
+    @keyframes rec-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(195, 44, 83, 0.45); }
+      70% { box-shadow: 0 0 0 12px rgba(195, 44, 83, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(195, 44, 83, 0); }
+    }
+    .is-recording { animation: rec-pulse 1.4s infinite; }
+
+    /* Range input */
+    input[type="range"] { accent-color: var(--red); }
+
+    button, select, [onclick] { cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+    /* Room for the Mac window buttons */
+    #top-bar, .mac-top { padding-top: 14px; }
+    body { -webkit-user-select: none; user-select: none; }
+    #article-prose, #sec-brief p, #sec-brief li, #recall-critique, input, textarea { -webkit-user-select: text; user-select: text; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+    /* =========================================================================
+       MAC LAYOUT: a quiet spine on the left, the page, and notes in the margin.
+       html.wide = spine showing. html.notes = room for margin notes.
+       ========================================================================= */
+    #rail { display: none; }
+    .wide { --rail: 232px; }
+    .wide body { padding-left: var(--rail); }
+    .wide #top-bar, .wide #bottom-dock, .wide #studio-menu > .mac-top, .wide .only-narrow { display: none; }
+    .wide #studio-menu { left: var(--rail); }
+    .wide #rail { position: fixed; inset: 0 auto 0 0; width: var(--rail); z-index: 45; display: flex; flex-direction: column;
+      padding: 50px 20px 18px 24px; background: var(--bg); border-right: 1px solid var(--rule); transition: background-color .28s ease; }
+    .rail-nav button { display: flex; align-items: baseline; width: 100%; padding: 5px 0; font: 400 17px/1.35 'Newsreader', 'New York', serif; color: var(--ink-soft); text-align: left; transition: color .15s; }
+    .rail-nav button:hover, .rail-nav button.on { color: var(--ink); }
+    .rail-nav button::before { content: ''; width: 6px; height: 6px; border-radius: 9px; background: var(--red); margin-right: 0; transform: translateY(-2px) scale(0); margin-left: -6px; transition: all .2s cubic-bezier(.22,1,.36,1); flex: none; }
+    .rail-nav button.on::before { transform: translateY(-2px) scale(1); margin: 0 10px 0 0; }
+    .rail-nav .n { margin-left: auto; font: 400 11px 'JetBrains Mono', monospace; color: var(--ink-muted); }
+    #rail-toc { position: relative; margin-top: 12px; padding-left: 16px; overflow-y: auto; min-height: 0; }
+    #rail-toc::before, #rail-line { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--rule); }
+    #rail-line { width: 2px; background: linear-gradient(#2E1E91, #C32C53 45%, #E5581F 75%, #EBAE39); transform-origin: top; transform: scaleY(0); }
+    #rail-toc a { display: block; padding: 5px 0; font-size: 12.5px; line-height: 1.4; color: var(--ink-muted); transition: color .15s; }
+    #rail-toc a:hover, #rail-toc a.on { color: var(--ink); }
+    .rail-foot { margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 4px; }
+    .rail-foot button { height: 32px; min-width: 32px; display: flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--ink-soft); }
+    .rail-foot button:hover { background: var(--bg-elevated); color: var(--ink); }
+    #rail-timer { margin-right: auto; margin-left: -8px; padding: 0 8px; gap: 8px; font: 500 12px 'JetBrains Mono', monospace; }
+    #rail-timer i { width: 8px; height: 8px; border-radius: 9px; border: 1.5px solid var(--red); }
+    #rail-timer.on i { background: var(--red); }
+    .wide #popover-theme, .wide #popover-typo { left: 16px; bottom: 62px; translate: none; }
+    .wide #toast { left: calc(50% + var(--rail) / 2); top: 24px; }
+    .popover-card { border-radius: 10px; }
+
+    .label { font: 400 11px/1.4 'JetBrains Mono', monospace; color: var(--ink-muted); }
+    .page { max-width: 980px; margin: 0 auto; padding: 56px 48px 96px; }
+    .page h1 { font: 400 46px/1.05 'Newsreader', 'New York', serif; letter-spacing: -.02em; text-wrap: balance; }
+    .btn { padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; border: 1px solid var(--rule); color: var(--ink); white-space: nowrap; transition: all .15s; }
+    .btn:hover { border-color: var(--ink); }
+    .btn.red { background: var(--fill); border-color: var(--fill); color: #fff; }
+    .btn.red:hover { background: #A72245; border-color: #A72245; }
+    .field { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg-card); font-size: 14px; color: var(--ink); }
+    .field:focus { outline: none; border-color: var(--red); }
+
+    /* Cover: the molten ridge fills the page and the title sits in its dark side */
+    canvas.molten { display: block; width: 100%; height: 100%; object-fit: cover; background: #05020D; }
+    #cover-section, .heat { --ink: #fff; --ink-soft: rgba(255,255,255,.84); --ink-muted: rgba(255,255,255,.74); --red: #EBAE39; --rule: rgba(255,255,255,.22); position: relative; color: #fff; background: #05020D; overflow: hidden; }
+    #cover-section { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; }
+    .cover-art, .heat > canvas { position: absolute; inset: 0; }
+    .cover-text, .heat > div { position: relative; }
+    html.on-cover #top-bar { --ink: #fff; --red: #EBAE39; }
+    .cover-text { padding: 34px 48px 44px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 48px; align-items: end; }
+    .cover-text h1 { font: 400 clamp(38px, 5.6vw, 76px)/1 'Newsreader', 'New York', serif; letter-spacing: -.03em; max-width: 15em; text-wrap: balance; padding-bottom: .06em; }
+    .cover-text .label { grid-column: 1 / -1; }
+    .begin { display: inline-flex; gap: 10px; align-items: center; padding-bottom: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; border-bottom: 2px solid var(--red); }
+    .begin span { transition: transform .2s; } .begin:hover span { transform: translateY(3px); }
+
+
+    /* Reading column, moved over when notes stand beside it */
+    .sheet { max-width: 700px; margin-left: auto; margin-right: auto; padding-left: 32px; padding-right: 32px; }
+    .notes .sheet { max-width: 920px; padding-right: 252px; }
+    .sidenote { display: none; }
+    .notes .sidenote { display: block; position: absolute; left: calc(100% + 30px); top: 10px; width: 196px; padding-top: 8px; border-top: 1px solid var(--rule); font: 400 12.5px/1.5 'DM Sans', sans-serif; color: var(--ink-muted); cursor: default; transition: color .2s, border-color .2s; }
+    .sidenote b { font: 500 11px 'JetBrains Mono', monospace; color: var(--red); margin-right: 6px; }
+    .sidenote + .sidenote { top: 150px; }
+    .sidenote.flash { color: var(--ink); border-color: var(--red); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px; }
+    .steps li { border-top: 1px solid var(--rule); padding-top: 12px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+
+    .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 44px 28px; }
+    .poster .art { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; border: 1px solid var(--rule); }
+    .poster .art canvas { width: 100%; height: 100%; transition: transform .6s cubic-bezier(.22,1,.36,1); }
+    .poster .art:hover canvas { transform: scale(1.04); }
+    .read-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 22px; align-items: center; padding: 16px 0; border-top: 1px solid var(--rule); cursor: pointer; }
+    .read-row .art { height: 62px; border-radius: 2px; overflow: hidden; border: 1px solid var(--rule); }
+    .read-row .art canvas { width: 100%; height: 100%; }
+    .read-row h3 { font: 400 21px/1.2 'Newsreader', 'New York', serif; transition: color .15s; }
+    .read-row:hover h3 { color: var(--red); }
+    .phases { display: grid; grid-template-columns: 5fr 35fr 15fr 5fr; gap: 4px; }
+    .phases i { display: block; height: 6px; background: var(--rule); position: relative; overflow: hidden; }
+    .phases i::after { content: ''; position: absolute; inset: 0; background: var(--molten); transform-origin: left; transform: scaleX(var(--p, 0)); }
+    .days { display: grid; grid-template-columns: repeat(14, 16px); gap: 10px; }
+    .days i { width: 16px; height: 16px; border-radius: 99px; background: var(--rule); transform: scale(.45); }
+    .days i.on { background: var(--red); transform: none; }
+    .days i.now { outline: 1.5px solid var(--ink); outline-offset: 3px; transform: none; }
+
+    /* Minimal scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-fill/40">
+
+  <!-- =========================================================================
+       TOP HEADER — ULTRA-MINIMALIST
+       At top of page: ONLY "folio." (left) and 2-line hamburger "=" (right).
+       When scrolled past cover: whisper-quiet "←" (top) and progress/timer (right).
+       ========================================================================= -->
+  <header id="top-bar" class="fixed top-0 left-0 right-0 z-40 transition-colors duration-200">
+    <div class="max-w-3xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between">
+      <!-- Left: Wordmark (cover) OR Back-to-top arrow (reading) -->
+      <div class="flex items-center">
+        <button id="brand-wordmark" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="font-sans font-bold text-xl tracking-tight text-ink hover:opacity-75 transition">
+          folio<span class="text-red">.</span>
+        </button>
+        <button id="scroll-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hidden p-1.5 -ml-1.5 text-ink hover:text-red transition" title="Back to Cover">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+        </button>
+      </div>
+
+      <!-- Right: Progress/Timer (only when scrolled) + Minimal 2-line Menu (=) -->
+      <div class="flex items-center gap-5">
+        <div id="reading-meta" class="hidden items-center gap-3 font-mono text-xs text-muted">
+          <span id="top-timer-badge" class="hidden text-red font-medium">00:00</span>
+          <span id="top-progress-text">0%</span>
+        </div>
+        <button onclick="openStudioMenu()" class="p-2 -mr-2 text-ink hover:text-red transition" aria-label="Open Studio Menu" title="Menu">
+          <!-- Crisp minimal 2-line hamburger (=) -->
+          <svg class="w-6 h-5" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="2" y1="5" x2="22" y2="5"></line>
+            <line x1="7" y1="11" x2="22" y2="11"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN CONTINUOUS EDITORIAL SCROLL (ARTICLE OF THE DAY)
+       ========================================================================= -->
+  <nav id="rail" aria-label="Folio">
+    <button onclick="closeStudioMenu(); window.scrollTo({top: 0, behavior: 'smooth'})" class="font-sans font-bold text-[22px] tracking-tight text-ink text-left mb-6">folio<span class="text-red">.</span></button>
+    <div id="rail-nav" class="rail-nav"></div>
+    <div class="label mt-8">In this essay</div>
+    <div id="rail-toc"><span id="rail-line"></span><div id="rail-toc-list"></div></div>
+    <div class="rail-foot">
+      <button id="rail-timer" onclick="toggleFocusTimer()" title="Start or pause the focus timer (⌘T)"><i></i><span>60:00</span></button>
+      <button onclick="setTheme(state.prefs.theme === 'ink' ? 'paper' : 'ink')" title="Switch between night and paper" aria-label="Switch between night and paper"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 010 13z" fill="currentColor"/></svg></button>
+      <button onclick="toggleDockPopover('typo', event)" class="font-serif text-[17px]" title="Text size and spacing" aria-label="Text size and spacing">Aa</button>
+    </div>
+  </nav>
+
+  <main id="article-stage" class="w-full">
+    <!-- Rendered dynamically by renderArticleOfTheDay() -->
+  </main>
+
+  <!-- =========================================================================
+       FLOATING BOTTOM PILL DOCK (Only visible while reading past the cover)
+       4 monochrome icons: Contents | Highlights | Theme & Timer | Typography (Aa)
+       ========================================================================= -->
+  <div id="bottom-dock" class="dock-hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40 rounded-full px-6 py-3 flex items-center gap-7 sm:gap-9">
+    <!-- 1. Contents / Jump -->
+    <button onclick="toggleDockPopover('toc', event)" class="hover:opacity-65 transition p-1" title="Table of Contents">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h10.5"/></svg>
+    </button>
+
+    <!-- 2. Highlights -->
+    <button onclick="openHighlightsDrawer()" class="hover:opacity-65 transition p-1 relative" title="Saved Highlights">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg>
+      <span id="dock-hl-dot" class="hidden absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-fill"></span>
+    </button>
+
+    <!-- 3. Theme & Focus Timer -->
+    <button onclick="toggleDockPopover('theme', event)" class="hover:opacity-65 transition p-1" title="Theme & 60m Timer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+    </button>
+
+    <!-- 4. Typography (Aa) -->
+    <button onclick="toggleDockPopover('typo', event)" class="hover:opacity-65 transition p-1 font-serif text-lg leading-none font-medium" title="Typography">
+      Aa
+    </button>
+  </div>
+
+  <!-- DOCK POPOVER: Table of Contents -->
+  <div id="popover-toc" class="hidden fixed bottom-22 left-1/2 -translate-x-1/2 z-50 w-72 p-5 popover-card">
+    <div class="label text-muted mb-3">Jump to Section</div>
+    <div id="popover-toc-list" class="space-y-2 text-sm font-serif"></div>
+  </div>
+
+  <!-- DOCK POPOVER: Theme & 60-Min Focus Timer -->
+  <div id="popover-theme" class="hidden fixed bottom-22 left-1/2 -translate-x-1/2 z-50 w-72 p-5 popover-card space-y-4">
+    <div>
+      <div class="label text-muted mb-2.5">Visual Theme</div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="setTheme('paper')" id="theme-btn-paper" class="py-2 px-3 rounded-xl border border-rule bg-[#F5F2F4] text-[#05020D] text-xs font-medium transition">Paper</button>
+        <button onclick="setTheme('ink')" id="theme-btn-ink" class="py-2 px-3 rounded-xl border border-rule bg-[#05020D] text-white text-xs font-medium transition">Night</button>
+      </div>
+    </div>
+    <div class="pt-3 border-t border-rule flex items-center justify-between">
+      <div>
+        <div class="label text-muted">60m Focus Timer</div>
+        <div id="popover-timer-readout" class="font-mono text-sm font-medium text-ink mt-0.5">00:00 / 60:00</div>
+      </div>
+      <button onclick="toggleFocusTimer()" id="popover-timer-toggle" class="px-3.5 py-1.5 rounded-full bg-fill text-white text-xs font-medium hover:opacity-90 transition">
+        Start
+      </button>
+    </div>
+  </div>
+
+  <!-- DOCK POPOVER: Typography (Aa) -->
+  <div id="popover-typo" class="hidden fixed bottom-22 left-1/2 -translate-x-1/2 z-50 w-72 p-5 popover-card space-y-4">
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="label text-muted">Font Size</span>
+        <span id="typo-size-label" class="font-mono text-xs text-ink">19px</span>
+      </div>
+      <input id="typo-size-slider" type="range" min="16" max="24" step="1" value="19" oninput="setFontSize(this.value)" class="w-full cursor-pointer">
+    </div>
+    <div>
+      <div class="label text-muted mb-2">Line Height</div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button onclick="setLineHeight(1.62)" id="lh-btn-1.62" class="py-1.5 rounded-lg border border-rule text-xs transition">Tight</button>
+        <button onclick="setLineHeight(1.8)" id="lh-btn-1.8" class="py-1.5 rounded-lg border border-rule text-xs transition">Editorial</button>
+        <button onclick="setLineHeight(2.0)" id="lh-btn-2.0" class="py-1.5 rounded-lg border border-rule text-xs transition">Airy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING INLINE FOOTNOTE POPOVER -->
+  <div id="footnote-popover" class="hidden fixed z-50 max-w-sm p-4 popover-card">
+    <div class="flex items-center justify-between gap-4 mb-1.5">
+      <span id="fn-title" class="label text-red font-medium">Note [1]</span>
+      <button onclick="closeFootnote()" class="text-muted hover:text-ink">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p id="fn-body" class="text-xs leading-relaxed text-soft"></p>
+  </div>
+
+  <!-- =========================================================================
+       MINIMAL HIGHLIGHTS SLIDE-OVER (Opened from Bottom Dock Bookmark)
+       ========================================================================= -->
+  <div id="highlights-drawer-backdrop" onclick="closeHighlightsDrawer()" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs"></div>
+  <aside id="highlights-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-paper border-l border-rule transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="mac-top px-6 h-20 border-b border-rule flex items-center justify-between shrink-0">
+      <span class="font-serif text-xl font-medium text-ink">Saved Lines</span>
+      <button onclick="closeHighlightsDrawer()" class="p-1.5 text-muted hover:text-ink">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="highlights-drawer-body" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
+  </aside>
+
+  <!-- =========================================================================
+       STUDIO MENU — CLEAN FULL-SCREEN / SLIDE-OVER DRAWER (Opened from "=")
+       4 Tabs: Shelf | Saved lines | Progress | Focus
+       ========================================================================= -->
+  <div id="studio-menu" class="hidden fixed inset-0 z-50 bg-paper flex flex-col">
+    <!-- Studio Header -->
+    <div class="mac-top border-b border-rule shrink-0">
+      <div class="max-w-4xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="font-sans font-bold text-xl tracking-tight text-ink">folio<span class="text-red">.</span></span>
+          <span class="label text-muted">Studio</span>
+        </div>
+        <button onclick="closeStudioMenu()" class="p-2 -mr-2 text-ink hover:text-red transition" aria-label="Close Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 4 Minimal Studio Tabs -->
+      <div class="max-w-4xl mx-auto px-6 sm:px-8 flex items-center gap-6 overflow-x-auto">
+        <button onclick="switchStudioTab('shelf')" id="studio-tab-shelf" class="studio-tab py-3 text-xs font-medium border-b-2 transition whitespace-nowrap">Shelf</button>
+        <button onclick="switchStudioTab('highlights')" id="studio-tab-highlights" class="studio-tab py-3 text-xs font-medium border-b-2 transition whitespace-nowrap">Saved lines</button>
+        <button onclick="switchStudioTab('progress')" id="studio-tab-progress" class="studio-tab py-3 text-xs font-medium border-b-2 transition whitespace-nowrap">Progress</button>
+        <button onclick="switchStudioTab('focus')" id="studio-tab-focus" class="studio-tab py-3 text-xs font-medium border-b-2 transition whitespace-nowrap">Focus</button>
+      </div>
+    </div>
+
+    <!-- Studio Body -->
+    <div id="studio-content" class="flex-1 overflow-y-auto">
+      <!-- Rendered dynamically by renderStudioTab() -->
+    </div>
+  </div>
+
+  <!-- Minimal Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full popover-card text-xs font-medium transform -translate-y-4 opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2">
+    <span class="w-1.5 h-1.5 rounded-full bg-fill"></span>
+    <span id="toast-msg">Line saved</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MOLTEN ARTWORK: every essay gets its own grainy ridge of heat, drawn from its id
+    // =========================================================================
+    const HEAT = [[0, 5, 2, 13], [.2, 46, 30, 145], [.44, 157, 42, 105], [.62, 195, 44, 83], [.8, 229, 88, 31], [1, 235, 174, 57]];
+    const HEAT_LUT = Array.from({ length: 512 }, (_, n) => {
+      const t = n / 511, k = Math.max(1, HEAT.findIndex(h => h[0] >= t)), a = HEAT[k - 1], b = HEAT[k], f = (t - a[0]) / (b[0] - a[0]);
+      return [1, 2, 3].map(c => a[c] + (b[c] - a[c]) * f);
+    });
+    const molten = (id, kind = 'thumb') => `<canvas class="molten" data-molten="${esc(id)}" data-kind="${kind}" aria-hidden="true"></canvas>`;
+    function paintMolten(c) {
+      const box = c.getBoundingClientRect(), w = Math.min(1700, Math.round(box.width)), h = Math.min(1200, Math.round(box.height));
+      if (w < 8 || h < 8) return;
+      let s = seed(c.dataset.molten + 'x') || 1;
+      const rnd = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
+      for (let n = 0; n < 6; n++) rnd();
+      const cover = c.dataset.kind !== 'thumb', wide = w / h;
+      const turn = cover ? -.04 + rnd() * .1 : rnd() * 6.28, cos = Math.cos(turn), sin = Math.sin(turn);
+      const level = cover ? .27 + rnd() * .08 : .5, a1 = cover ? .07 + rnd() * .05 : .12 + rnd() * .12, f1 = (cover ? 2.2 : 3) + rnd() * 1.6, p1 = rnd() * 6.28, a2 = .03 + rnd() * .03, f2 = 5 + rnd() * 2, p2 = rnd() * 6.28;
+      const bx = wide * (.72 + rnd() * .3), by = -.06 + rnd() * .16, br = .24 + rnd() * .16;        // a second glow, folded behind the first
+      const g = c.getContext('2d'); c.width = w; c.height = h;
+      const img = g.createImageData(w, h), px = img.data;
+      for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) {
+        const X = x / h, Y = y / h, u = (X - wide / 2) * cos + (Y - .5) * sin, v = (Y - .5) * cos - (X - wide / 2) * sin + .5;
+        const ridge = level + a1 * Math.sin(u * f1 + p1) + a2 * Math.sin(u * f2 + p2);
+        const slope = a1 * f1 * Math.cos(u * f1 + p1) + a2 * f2 * Math.cos(u * f2 + p2), d = (v - ridge) / Math.sqrt(1 + slope * slope);
+        let heat = d > 0 ? Math.exp(-Math.pow(d / .1, 1.35)) : .19 + .81 * Math.exp(-Math.pow(-d / .2, 1.25));
+        const q = Math.hypot(X - bx, Y - by) - br, glow = .74 * Math.exp(-Math.pow(Math.abs(q) / (q > 0 ? .07 : .17), 1.3));
+        if (d < .02) heat = Math.max(heat, glow * Math.min(1, (.02 - d) / .1));
+        heat += (Math.random() - .5) * (.03 + .62 * heat * (1 - heat));
+        const col = HEAT_LUT[heat <= 0 ? 0 : heat >= 1 ? 511 : heat * 511 | 0], grain = (Math.random() - .5) * 11;
+        px[o] = col[0] + grain; px[o + 1] = col[1] + grain; px[o + 2] = col[2] + grain; px[o + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+      c.dataset.w = w;
+    }
+    const moltenSize = new ResizeObserver(list => list.forEach(({ target: c }) => { if (c.isConnected && c.clientWidth > (c.dataset.w || 0) * 1.25) paintMolten(c); }));
+    const paintNew = () => document.querySelectorAll('canvas.molten:not([data-w]):not([data-seen])').forEach(c => { c.dataset.seen = 1; paintMolten(c); moltenSize.observe(c); });
+    new MutationObserver(paintNew).observe(document.body, { childList: true, subtree: true });
+
+    // =========================================================================
+    // 2. DEFAULT PILLARS & 5 FULL-LENGTH LONGFORM ESSAYS
+    // =========================================================================
+    const DEFAULT_PILLARS = [
+      { id: 'Work', name: 'Work', themes: '0-to-1 HR, Talent Density, AI Hiring & D2C Ops', weight: 12 },
+      { id: 'Tech', name: 'Tech', themes: 'Applied AI, Rapid Stacks & Minimalist Craft', weight: 11 },
+      { id: 'Health & Science', name: 'Health & Science', themes: 'Boxing Discipline, Systems & Clean Nutrition', weight: 10 },
+      { id: 'Ideas & Society', name: 'Ideas & Society', themes: 'Ethics, Politics, Cities & How We Live Together', weight: 10 },
+      { id: 'Mind & Speech', name: 'Mind & Speech', themes: 'Psychology, Persuasion, Reasoning & Language', weight: 11 }
+    ];
+
+    const DEFAULT_ESSAYS = [
+      {
+        id: 'essay-work',
+        pillar: 'Work',
+        title: 'The Architecture of Talent Density',
+        subtitle: 'Why scaling headcount is no longer a proxy for ambition—and how first-principles org design separates enduring D2C and tech companies from bloated ones.',
+        author: 'Folio Editorial',
+        readTime: 28,
+        footnotes: {
+          '1': 'Brooks’s Law (1975) observes that adding manpower to a late software project makes it later. In modern AI-augmented teams, the coordination tax compounds even faster when decision rights are unclear.',
+          '2': 'In high-velocity D2C and CPG brands, a single category manager armed with automated demand forecasting and clean SKU telemetry routinely outperforms a six-person legacy merchandising pod.'
+        },
+        sections: [
+          {
+            id: 'sec-1',
+            roman: 'I',
+            heading: 'The Death of the Headcount Trophy',
+            paragraphs: [
+              'For nearly two decades, startup executives answered the question “How big is your company?” with a single number: headcount. A 400-person organization was presumed to be twice as serious as a 200-person one. Yet anyone who has built a 0-to-1 talent system from the ground up knows that headcount is an input, never an output. When an organization scales people faster than it scales clarity, every new hire quietly increases the coordination tax across the entire system.[1]',
+              'In an AI-native operating environment, this paradox has sharpened. Small, high-density teams—equipped with automated workflows, structured recruiting rubrics, and clean data loops—routinely out-ship legacy departments five times their size. The role of modern People & Talent leadership is no longer to fill requisitions on demand; it is to act as an organizational architect who protects talent density as fiercely as a CFO protects cash.',
+              'When you walk into a boardroom and frame hiring through the lens of organizational leverage rather than vacancy filling, the entire conversation shifts. You stop debating how many recruiters are needed to hit a quarterly target and start asking which three roles, if filled by truly exceptional operators, would eliminate the need for twelve average ones.'
+            ]
+          },
+          {
+            id: 'sec-2',
+            roman: 'II',
+            heading: 'First-Principles Hiring: Signal Over Volume',
+            quote: 'The most expensive mistake in 0-to-1 org design is not hiring too slowly—it is lowering the bar to relieve short-term operational pain, then spending eighteen months managing around the gap.',
+            paragraphs: [
+              'Traditional recruiting funnels are built for volume: wide top-of-funnel sourcing, unstructured interviews, and consensus-driven debriefs that reward polish over substance. AI-native hiring flips the inversion. Instead of using automation to blast more candidates, elite talent teams use AI to sharpen role scorecards, synthesize work-sample evaluations, and strip out interview bias.',
+              'Consider how this plays out in a fast-growing D2C or CPG brand.[2] When you hire a Head of Supply Chain or a Brand Lead, their resume tells you where they have been, not how they reason under ambiguity. Replacing two rounds of generic behavioral questions with a structured 45-minute first-principles working session reveals more about judgment, commercial instinct, and intellectual honesty than ten reference calls ever could.',
+              'The discipline here is uncomfortable because it forces the hiring manager to define excellence before meeting a single candidate. What does a 90-day win actually look like? Which trade-offs will this person have to make in week three without asking permission? Once those answers are written down, mediocre interviews become impossible to hide behind.'
+            ]
+          },
+          {
+            id: 'sec-3',
+            roman: 'III',
+            heading: 'Designing Systems That Compound',
+            paragraphs: [
+              'A true 0-to-1 HR system is lightweight by design. It rests on three non-negotiable pillars: explicit decision rights (who owns the call, not who attends the meeting), transparent performance calibration (clear definitions of what “exceptional” looks like at every level), and rapid feedback loops that treat candor as a form of respect.',
+              'When senior leaders sit across the table and discuss org design, the sharpest voices do not talk about “culture” in the abstract. They talk about incentives, spans of control, and the ratio of builders to coordinators. Protect that ratio, and the organization stays fast even as revenue scales.'
+            ]
+          }
+        ],
+        brief: {
+          takeaway: 'Headcount is an input, not a measure of progress; adding people faster than clarity compounds coordination drag. AI-native talent systems shift recruiting from volume-driven funnels to high-signal work samples and first-principles problem solving. Enduring 0-to-1 orgs protect talent density through explicit decision rights, clear calibration, and a high builder-to-coordinator ratio.',
+          tradeoffs: [
+            'High-density teams move faster and carry lower burn, but they have less redundancy when a key leader leaves or burns out.',
+            'Structured work-sample hiring improves signal quality dramatically, yet can deter passive senior executives if the process feels overly academic.'
+          ],
+          lens: 'The Builder-to-Coordinator Ratio — Audit every new requisition by asking whether the role directly creates product/customer value or merely manages communication between existing roles.',
+          talkingPoints: [
+            'In an AI-native org, headcount isn’t a badge of scale—talent density and decision velocity are. Every hire should raise the average bar, not just absorb operational friction.',
+            'If we want to hire better at the senior level, we should replace generic behavioral interviews with a 45-minute first-principles working session on a real business bottleneck.'
+          ]
+        }
+      },
+      {
+        id: 'essay-tech',
+        pillar: 'Tech',
+        title: 'Calm Software and the Architecture of Attention',
+        subtitle: 'In an era of infinite feeds and AI noise, the highest-leverage product moat is restraint—designing tools that respect cognitive bandwidth.',
+        author: 'Folio Editorial',
+        readTime: 26,
+        footnotes: {
+          '1': 'Calm Technology, coined by Mark Weiser and John Seely Brown at Xerox PARC in 1995, argues that the best technology informs without demanding constant focal attention.',
+          '2': 'Variable-ratio reinforcement schedules (pull-to-refresh feeds and red unread badges) maximize short-term engagement while steadily eroding user trust and deep work capacity.'
+        },
+        sections: [
+          {
+            id: 'sec-1',
+            roman: 'I',
+            heading: 'The Inflation of Interface Noise',
+            paragraphs: [
+              'Open almost any modern web application and you are greeted by a chorus of competing demands: red notification badges, floating AI assistant bubbles, onboarding checklists, and infinite scroll streams. Somewhere along the way, software teams confused “engagement” with “value.” Yet for knowledge workers and executives, attention is the scarcest resource on earth.[1]',
+              'The most enduring products of the last decade—from refined macOS utilities to focused writing tools—share a quiet rebellion against this clutter. They treat whitespace not as empty real estate waiting to be monetized, but as an active design element that lowers cognitive load and invites deep thought.'
+            ]
+          },
+          {
+            id: 'sec-2',
+            roman: 'II',
+            heading: 'Gamification Without Manipulation',
+            quote: 'Good habit design reinforces the user’s own intention; manipulative design hijacks it.',
+            paragraphs: [
+              'There is a crucial distinction between dark-pattern engagement loops and thoughtful habit architecture.[2] A slot-machine feed uses unpredictable rewards to keep you scrolling past midnight. By contrast, a well-crafted habit system—like a 60-minute daily reading cap or a clean workout streak—uses gentle friction and clear boundaries to help you become the person you already want to be.',
+              'With rapid modern stacks, a single builder can ship software that feels genuinely bespoke. The differentiator is no longer who can bolt on the most features, but who has the editorial discipline to remove everything that does not serve the core loop.'
+            ]
+          },
+          {
+            id: 'sec-3',
+            roman: 'III',
+            heading: 'AI as a Quiet Collaborator',
+            paragraphs: [
+              'The first wave of AI products treated the language model as a chatbox bolted onto the side of every screen. The second, far more compelling wave treats AI as invisible infrastructure: distilling a 3,000-word essay into a sharp executive brief, critiquing a spoken pitch for filler words, or surfacing a forgotten connection from last month’s notes.',
+              'When craft meets restraint, software stops feeling like a noisy room and starts feeling like a well-lit studio. That is the standard worth building—and demanding—in every tool we use.'
+            ]
+          }
+        ],
+        brief: {
+          takeaway: 'Most modern software mistakes noisy engagement for genuine user value, taxing cognitive bandwidth with badges and infinite feeds. Minimalist craft treats whitespace and deliberate constraints as a product moat. The next wave of applied AI succeeds best as quiet, invisible infrastructure that sharpens human thinking rather than demanding constant chat interaction.',
+          tradeoffs: [
+            'Strict minimalism and daily caps deepen user trust and focus, but can reduce short-term "time-on-site" vanity metrics.',
+            'Embedding AI quietly into workflows feels seamless, yet requires stronger UX guardrails so users understand when the model is assisting.'
+          ],
+          lens: 'Calm Technology Lens — Evaluate every UI element by asking: does this clarify the user’s primary intention, or does it compete for their focal attention?',
+          talkingPoints: [
+            'The real moat in AI software isn’t adding another chat sidebar—it’s restraint. The products that win will feel like quiet studios, not noisy dashboards.',
+            'There’s a big difference between manipulative engagement loops and good habit design: great tools set boundaries that reinforce the user’s own goals.'
+          ]
+        }
+      },
+      {
+        id: 'essay-health',
+        pillar: 'Health & Science',
+        title: 'The Sweet Science of Consistency',
+        subtitle: 'What boxing conditioning, behavioral economics, and clean-label nutrition science teach us about sustaining high cognitive and physical output.',
+        author: 'Folio Editorial',
+        readTime: 22,
+        footnotes: {
+          '1': 'Behavioral economists call this "friction asymmetry": reducing the activation energy for good habits by even 20 seconds dramatically increases long-term adherence.',
+          '2': 'Ultra-processed snacks combine refined carbohydrates with industrial seed oils and emulsifiers, driving rapid blood-glucose spikes followed by afternoon cognitive fog.'
+        },
+        sections: [
+          {
+            id: 'sec-1',
+            roman: 'I',
+            heading: 'Why Boxing Rewires Focus',
+            paragraphs: [
+              'Step into a boxing session after a long day of back-to-back meetings, and something remarkable happens within the first three-minute round: your mental chatter vanishes. Unlike passive cardio where the mind can easily wander back to an unfinished inbox, boxing demands total present-tense coordination—footwork, breath control, hip rotation, and defensive rhythm all firing in real time.',
+              'From a systems-thinking perspective, boxing is an ideal keystone habit. Logging workout type, duration, and post-session mood reveals a consistent pattern: forty-five minutes of high-focus conditioning does not drain executive energy; it resets the nervous system and sharpens evening clarity.'
+            ]
+          },
+          {
+            id: 'sec-2',
+            roman: 'II',
+            heading: 'Clean-Label Fuel and Cognitive Stability',
+            quote: 'You cannot out-willpower a blood-sugar rollercoaster; stable energy is a systems problem, not a motivation problem.',
+            paragraphs: [
+              'Physical conditioning is only half of the equation. In nutrition science, the shift toward clean-label, whole-ingredient eating is less about aesthetic perfection and more about metabolic predictability.[2] Reading an ingredient label with a scientist’s eye—prioritizing real protein, fiber, and slow-release energy over ultra-processed fillers—eliminates the mid-afternoon cognitive crash that quietly sabotages deep work.',
+              'Behavioral economics reinforces the same lesson through friction asymmetry.[1] Keep clean fuel visible and ready, pack your gloves the night before, and protect your morning reading hour before the world’s agenda arrives. Consistency is rarely the result of heroic willpower; it is the natural output of a well-designed environment.'
+            ]
+          },
+          {
+            id: 'sec-3',
+            roman: 'III',
+            heading: 'Compounding Small Margins',
+            paragraphs: [
+              'Whether you are training for sharper rounds on the heavy bag or building a 60-minute daily reading habit, the underlying law is identical: modest, repeatable inputs beat sporadic intensity every single time. Design the system once, track the signal lightly, and let compounding do the heavy lifting.'
+            ]
+          }
+        ],
+        brief: {
+          takeaway: 'High-focus physical training like boxing acts as a keystone habit that clears mental noise and resets executive energy rather than draining it. Pairing consistent conditioning with clean-label, whole-ingredient nutrition stabilizes blood glucose and eliminates afternoon cognitive fog. Ultimately, both fitness and deep reading are systems problems solved by lowering friction, not relying on willpower.',
+          tradeoffs: [
+            'High-intensity combat conditioning delivers rapid mental clarity, but requires deliberate recovery and sleep to avoid CNS fatigue.',
+            'Strict clean-label eating improves metabolic stability, yet overly rigid rules can create social friction without an 80/20 mindset.'
+          ],
+          lens: 'Friction Asymmetry — Design your environment so the right habit (training, clean eating, deep reading) requires fewer steps than the default distraction.',
+          talkingPoints: [
+            'Boxing is the best cognitive reset I’ve found—unlike passive cardio, you can’t think about your inbox when you’re managing footwork and breath in three-minute rounds.',
+            'Stable energy during a 10-hour workday is a systems problem, not a willpower problem. Clean-label fuel and lower habit friction beat motivation every time.'
+          ]
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+
+    const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV'];
+    const esc = v => String(v ?? '').replace(/[&<>"'`]/g, c => `&#${c.charCodeAt(0)};`);
+    const js = v => esc(JSON.stringify(v));            // a value inside an onclick="..."
+    const native = (op, data = {}) => window.webkit.messageHandlers.folio.postMessage({ op, ...data });
+    const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    function loadState() {
+      try {
+        const parsed = window.__FOLIO_STATE__;
+        if (parsed) {
+          return {
+            pillars: parsed.pillars?.length ? [...parsed.pillars, ...(parsed.seen ? [] : DEFAULT_PILLARS.slice(3).filter(d => !parsed.pillars.some(p => p.id === d.id)))] : DEFAULT_PILLARS,
+            essays: parsed.essays?.length ? parsed.essays : DEFAULT_ESSAYS,
+            activeEssayId: parsed.activeEssayId || DEFAULT_ESSAYS[0].id,
+            highlights: parsed.highlights || [],
+            feedback: parsed.feedback || {},
+            readDays: parsed.readDays || [],
+            day: parsed.day || dayKey(),
+            scroll: parsed.scroll || {},
+            finished: parsed.finished || Object.fromEntries(Object.entries(parsed.scroll || {}).filter(([, at]) => at >= 0.97).map(([id]) => [id, dayKey()])),
+            daily: parsed.daily || null, readLog: parsed.readLog || {}, focusLog: parsed.focusLog || {},
+            picked: parsed.picked || [],
+            edition: parsed.edition || 1, restock: parsed.restock || false,
+            seen: parsed.seen || [], lookedOn: parsed.lookedOn || '', wroteOn: parsed.wroteOn || '',
+            sources: parsed.sources || { off: [], own: [] },
+            practice: parsed.practice || {}, takes: parsed.takes || [], readSecs: parsed.readSecs || {}, speeds: parsed.speeds || [],
+            minutesLoggedToday: parsed.minutesLoggedToday || 0,
+            prefs: parsed.prefs || { theme: 'ink', fontSize: 19, lineHeight: 1.8 }
+          };
+        }
+      } catch (e) {}
+      return {
+        pillars: DEFAULT_PILLARS,
+        essays: DEFAULT_ESSAYS,
+        activeEssayId: DEFAULT_ESSAYS[0].id,
+        highlights: [],
+        feedback: {},
+        readDays: [],
+        day: dayKey(),
+        scroll: {},
+        finished: {},
+        daily: null, readLog: {}, focusLog: {},
+        picked: [],
+        seen: [], lookedOn: '', wroteOn: '', sources: { off: [], own: [] },
+        practice: {}, takes: [], readSecs: {}, speeds: [],
+        minutesLoggedToday: 0,
+        prefs: { theme: 'ink', fontSize: 19, lineHeight: 1.8 }
+      };
+    }
+
+    // One-time changes to a library saved by an earlier version. Anything you wrote or saved lines from is kept.
+    function upgrade(s) {
+      if (s.edition >= 2) return s;
+      const gone = ['Music', 'Movies & Culture'], home = 'Ideas & Society';
+      s.pillars = s.pillars.filter(p => !gone.includes(p.id));
+      s.essays = s.essays.filter(e => !gone.includes(e.pillar) || e.id.startsWith('essay-paste') || s.highlights.some(h => h.essayId === e.id));
+      s.essays.forEach(e => { if (gone.includes(e.pillar)) e.pillar = s.pillars.some(p => p.id === home) ? home : s.pillars[0]?.id; });
+      if (!s.pillars.length) s.pillars = DEFAULT_PILLARS;
+      if (!s.essays.length) s.essays = DEFAULT_ESSAYS;
+      s.prefs.theme = 'ink'; s.lookedOn = ''; s.restock = true; s.edition = 2;
+      return s;
+    }
+    let state = upgrade(loadState());
+    let activeStudioTab = 'shelf', shelfFilter = 'ALL';
+    let studioPillarFilter = 'ALL';
+
+    // 60-Min Focus Timer
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    // 30-Sec Active Recall
+    let recallSeconds = 30;
+    let recallInterval = null;
+    let isRecording = false;
+
+    // "Logged today" starts again each day; the streak counts days in a row with some reading.
+    // =========================================================================
+    // PROGRESS: what you did this week, set against last week
+    // =========================================================================
+    function progressHTML() {
+      rollDay();
+      const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return dayKey(d); };
+      const gone = (new Date().getDay() + 6) % 7;                         // days since Monday
+      const thisWeek = Array.from({ length: gone + 1 }, (_, i) => back(i)), lastWeek = Array.from({ length: 7 }, (_, i) => back(gone + 1 + i));
+      const read = new Set(state.readDays), done = Object.values(state.finished), sum = (log, days) => days.reduce((t, d) => t + (log[d] || 0), 0);
+      const both = f => [f(thisWeek), f(lastWeek)];
+      const stat = (n, one, many, was) => `<div class="border-t border-rule pt-4"><div class="font-serif text-[46px] leading-none text-ink">${n}</div><div class="text-[13px] text-soft mt-2">${n === 1 ? one : many}</div><div class="label mt-1.5">${was} last week</div></div>`;
+      const week = [
+        ['essay finished', 'essays finished', both(w => done.filter(d => w.includes(d)).length)],
+        ['day read', 'days read', both(w => w.filter(d => read.has(d)).length)],
+        ['minute reading', 'minutes reading', both(w => Math.round(sum(state.readLog, w) / 60))],
+        ['time spoken', 'times spoken', both(w => state.takes.filter(t => w.includes(t.day)).length)]
+      ];
+      const today = state.essays.find(e => e.id === state.daily?.id), at = Math.round((state.scroll[today?.id] || 0) * 100);
+      const streak = currentStreak(), days = Array.from({ length: 42 }, (_, i) => back(41 - i));
+      const avg = (list, f) => list.reduce((t, x) => t + f(x), 0) / list.length;
+      const rate = t => t.fillers / Math.max(t.secs, 1) * 60, one = n => (Math.round(n * 10) / 10).toString();
+      const now = state.takes.slice(0, 5), before = state.takes.slice(5, 10);
+      const speech = !now.length ? 'Record yourself in the Practice section at the end of any essay. Your pace and filler words will show up here.'
+        : `You speak at about ${Math.round(avg(now, t => t.wpm))} words a minute, with ${one(avg(now, rate))} filler words a minute.` + (before.length < 5 ? '' :
+          avg(now, rate) < avg(before, rate) - .2 ? ` That is down from ${one(avg(before, rate))} fillers over the five attempts before.` : avg(now, rate) > avg(before, rate) + .2 ? ` That is up from ${one(avg(before, rate))} fillers over the five attempts before.` : ' That is steady against the five attempts before.');
+      const speeds = state.speeds, pace = readingSpeed();
+      const answered = Object.values(state.practice).reduce((t, p) => t + (p.answers || []).filter(a => a && a.trim()).length, 0);
+      const finished = state.essays.filter(e => state.finished[e.id]).sort((a, b) => state.finished[b.id].localeCompare(state.finished[a.id]));
+      const nice = d => new Date(d + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+      const part = (title, body) => `<section class="mt-16"><h2 class="font-serif text-[28px] text-ink mb-4">${title}</h2>${body}</section>`;
+      return `<div class="page">
+        <h1 class="text-ink">Progress</h1>
+        ${today ? `<div class="flex flex-wrap items-center justify-between gap-5 mt-8 mb-14">
+          <p class="font-serif text-[21px] text-soft leading-snug" style="max-width: 34em">${dailyDone() ? `Today’s essay is done. ${streak > 1 ? `That makes ${streak} days in a row.` : 'A new one comes tomorrow morning.'}`
+            : `<span class="text-ink">${esc(today.title)}</span> is ${at > 5 ? `${at}% read` : 'not started'}${dailyWaiting() ? `, waiting since ${sinceWhen()}` : ''}. It stays until you finish it.`}</p>
+          ${dailyDone() ? '' : `<button onclick="selectArticleFromStudio('${today.id}')" class="btn red">${at > 5 ? 'Continue' : 'Start reading'}</button>`}</div>` : ''}
+        <div class="text-[13px] text-soft mb-5">This week, from Monday</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-7">${week.map(([a, b, [n, was]]) => stat(n, a, b, was)).join('')}</div>
+        ${part('Reading', `<p class="text-[15px] text-soft leading-relaxed mb-7">${streak} ${streak === 1 ? 'day' : 'days'} in a row. ${done.length} ${done.length === 1 ? 'essay' : 'essays'} finished in all. ${pace ? `You read about ${pace} words a minute.` : 'Your reading speed appears after the next essay you finish.'}</p>
+          <div class="days">${days.map((d, i) => `<i class="${read.has(d) ? 'on' : ''} ${i === 41 ? 'now' : ''}" title="${nice(d)}${read.has(d) ? ', read' : ''}"></i>`).join('')}</div><div class="label mt-4">Last six weeks. Bright days are days you read.</div>`)}
+        ${part('Speaking', `<p class="text-[15px] text-soft leading-relaxed mb-6" style="max-width: 44em">${speech}</p>
+          ${state.takes.slice(0, 8).map(t => `<div class="grid gap-5 items-baseline border-t border-rule py-3" style="grid-template-columns: 56px minmax(0, 1fr) auto auto"><span class="label">${nice(t.day)}</span><span class="font-serif text-[17px] text-ink truncate">${esc(t.essay)}</span><span class="label">${t.wpm} words a minute</span><span class="label">${t.fillers} filler${t.fillers === 1 ? '' : 's'}</span></div>`).join('')}`)}
+        ${part('Thinking', `<p class="text-[15px] text-soft leading-relaxed">${answered ? `${answered} ${answered === 1 ? 'question' : 'questions'} answered and ` : 'No questions answered yet, and '}${state.highlights.length} ${state.highlights.length === 1 ? 'line' : 'lines'} saved.</p>`)}
+        ${finished.length ? part('Finished essays', finished.slice(0, 30).map(e => `<button onclick="selectArticleFromStudio('${e.id}')" class="w-full text-left grid gap-5 items-baseline border-t border-rule py-3 hover:text-red" style="grid-template-columns: 56px minmax(0, 1fr) auto"><span class="label">${nice(state.finished[e.id])}</span><span class="font-serif text-[18px] truncate">${esc(e.title)}</span><span class="label">${minutes(e)} min</span></button>`).join('')) : ''}
+      </div>`;
+    }
+
+    function rollDay() {
+      if (state.day !== dayKey()) { state.day = dayKey(); state.minutesLoggedToday = 0; }
+    }
+    function markReadToday() {
+      rollDay();
+      if (state.readDays.includes(state.day)) return;
+      state.readDays = [...state.readDays, state.day].slice(-800);
+      saveState();
+    }
+    function currentStreak() {
+      const days = new Set(state.readDays), d = new Date();
+      if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+      let n = 0;
+      while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+      return n;
+    }
+
+    function saveState() {
+      native('save', { state: JSON.stringify(state) }).catch(() => showToast('Could not save to disk'));
+      updateDockHighlightDot();
+      renderRail();
+    }
+
+    // =========================================================================
+    // 4. GEMINI, THROUGH THE APP
+    // =========================================================================
+    async function callGemini(prompt, systemInstruction, responseSchema = null) {
+      const txt = await native('gemini', { prompt, system: systemInstruction, schema: responseSchema ? JSON.stringify(responseSchema) : '' });
+      return responseSchema ? JSON.parse(txt) : txt;
+    }
+    function aiError(e) {
+      const m = String(e?.message || e);
+      if (m.includes('NO_KEY')) { native('settings'); return 'Add your Gemini key in Settings to use AI'; }
+      return m;
+    }
+
+    // =========================================================================
+    // 5. RENDER MAIN VIEW: ARTICLE OF THE DAY (COVER -> INSTRUCTIONS -> BODY -> SYNTHESIS)
+    // =========================================================================
+    function formatFootnotes(text, essayId) {
+      const notes = state.essays.find(e => e.id === essayId)?.footnotes || {};
+      return esc(text).replace(/\[(\d+)\]/g, (whole, n) => !notes[n] ? whole :
+        `<button type="button" class="fn-trigger" onclick="openFootnote(event, '${essayId}', '${n}')">${n}</button>`
+      );
+    }
+
+    let tocIds = null;
+    const NAV = [[null, 'Reading'], ['shelf', 'Shelf'], ['highlights', 'Saved lines'], ['progress', 'Progress'], ['focus', 'Focus']];
+    const studioOpen = () => !document.getElementById('studio-menu').classList.contains('hidden');
+    function renderRail() {
+      const at = studioOpen() ? activeStudioTab : null;
+      const count = { shelf: state.essays.length, highlights: state.highlights.length };
+      document.getElementById('rail-nav').innerHTML = NAV.map(([id, name]) =>
+        `<button onclick="${id ? `openStudioMenu('${id}')` : 'closeStudioMenu()'}" class="${at === id ? 'on' : ''}" ${at === id ? 'aria-current="page"' : ''}>${name}${count[id] ? `<span class="n">${count[id]}</span>` : ''}</button>`).join('');
+    }
+    function followReading(pct) {
+      document.getElementById('rail-line').style.transform = `scaleY(${pct / 100})`;
+      let now = null;
+      (tocIds || []).forEach(id => { if (document.getElementById(id)?.getBoundingClientRect().top < innerHeight * 0.4) now = id; });
+      document.querySelectorAll('#rail-toc a').forEach(a => a.classList.toggle('on', a.dataset.sec === now));
+    }
+    function layout() {
+      const wide = innerWidth >= 900 && !state.prefs.railHidden;
+      document.documentElement.classList.toggle('wide', wide);
+      document.documentElement.classList.toggle('notes', innerWidth - (wide ? 232 : 0) >= 900);
+    }
+    function toggleRail() { state.prefs.railHidden = !state.prefs.railHidden; layout(); saveState(); }
+    window.addEventListener('resize', layout);
+    const overCover = () => document.documentElement.classList.toggle('on-cover', scrollY < innerHeight - 70);
+    window.addEventListener('scroll', overCover, { passive: true }); overCover();
+
+    // =========================================================================
+    // NEW READS: essays from real publications, matched to what you care about
+    // =========================================================================
+    // `good` is how reliably a publication argues well. Folio looks at each essay too.
+    const CC = 'CC BY-ND';
+    const SOURCES = [
+      { name: 'Dan Koe', topic: 'Focus, purpose and one-person work', url: 'https://letters.thedankoe.com/feed', good: 4, x: true },
+      { name: 'Gurwinder', topic: 'How minds get fooled', url: 'https://www.gurwinder.blog/feed', good: 3, x: true },
+      { name: 'Nabeel Qureshi', topic: 'Understanding, principles and work', url: 'https://nabeelqu.substack.com/feed', good: 3, x: true },
+      { name: 'Useful Fictions', topic: 'Cate Hall on agency', url: 'https://usefulfictions.substack.com/feed', good: 2, x: true },
+      { name: 'Visakan Veerasamy', topic: 'Creativity and conversation', url: 'https://visakanv.substack.com/feed', good: 2, x: true },
+      { name: 'More To That', topic: 'Work, money and meaning', url: 'https://moretothat.com/feed/', good: 2, x: true },
+      { name: 'Sahil Bloom', topic: 'Habits and life choices', url: 'https://sahilbloom.substack.com/feed', good: 1, x: true },
+      { name: 'Sasha Chapin', topic: 'Communication and inner life', url: 'https://sashachapin.substack.com/feed', good: 2, x: true },
+      { name: 'Not Boring', topic: 'Business and technology', url: 'https://www.notboring.co/feed', good: 2, x: true },
+      { name: 'Kyla Scanlon', topic: 'The economy and how it feels', url: 'https://kyla.substack.com/feed', good: 2, x: true },
+      { name: 'After Babel', topic: 'Jonathan Haidt on attention and technology', url: 'https://www.afterbabel.com/feed', good: 2, x: true },
+      { name: 'Anticipating the Unintended', topic: 'Indian public policy, argued from first principles', url: 'https://publicpolicy.substack.com/feed', good: 3, india: true },
+      { name: 'India Uncut', topic: 'Amit Varma on India, writing and thinking', url: 'https://indiauncut.substack.com/feed', good: 3, india: true },
+      { name: 'India Inside Out', topic: 'Indian politics and foreign policy', url: 'https://rohanvenkat.substack.com/feed', good: 2, india: true },
+      { name: 'The Daily Brief', topic: 'Indian business, by Zerodha', url: 'https://thedailybrief.zerodha.com/feed', good: 2, india: true },
+      { name: 'Finshots', topic: 'Indian money and markets, explained', url: 'https://finshots.in/feed/', good: 1, india: true },
+      { name: 'Gyandemic', topic: 'Science from India', url: 'https://gyandemic.substack.com/feed', good: 2, india: true },
+      { name: 'India Development Review', topic: 'Social change in India', url: 'https://idronline.org/feed/', good: 1, india: true },
+      { name: 'The Leap Blog', topic: 'Indian economy and law', url: 'https://blog.theleapjournal.org/feeds/posts/default?alt=rss', good: 1, india: true },
+      { name: 'The Conversation', topic: 'Academics on India', url: 'https://theconversation.com/topics/india-1429/articles.atom', licence: CC, good: 0, india: true },
+      { name: 'The Conversation', topic: 'Ethics', url: 'https://theconversation.com/us/ethics/articles.atom', licence: CC, good: 0 },
+      { name: 'Noema', topic: 'Long essays on ideas and society', url: 'https://www.noemamag.com/feed/', good: 3 },
+      { name: 'Works in Progress', topic: 'Progress and economics', url: 'https://www.worksinprogress.news/feed', good: 3 },
+      { name: 'Astral Codex Ten', topic: 'Scott Alexander on reasoning and science', url: 'https://www.astralcodexten.com/feed', good: 3 },
+      { name: 'Experimental History', topic: 'Psychology and science', url: 'https://www.experimental-history.com/feed', good: 3 },
+      { name: 'Henrik Karlsson', topic: 'Thinking, work and relationships', url: 'https://www.henrikkarlsson.xyz/feed', good: 3 },
+      { name: '1000-Word Philosophy', topic: 'Big questions, briefly argued', url: 'https://1000wordphilosophy.com/feed/', good: 3 },
+      { name: 'Paul Bloom', topic: 'A psychologist on morality and mind', url: 'https://paulbloom.substack.com/feed', good: 2 },
+      { name: 'Programmable Mutter', topic: 'Technology and democracy', url: 'https://www.programmablemutter.com/feed', good: 2 },
+      { name: 'One Useful Thing', topic: 'Working with AI', url: 'https://www.oneusefulthing.org/feed', good: 2 },
+      { name: 'Strange Loop Canon', topic: 'Economics and AI', url: 'https://www.strangeloopcanon.com/feed', good: 2 },
+      { name: 'Construction Physics', topic: 'How things get built', url: 'https://www.construction-physics.com/feed', good: 2 },
+      { name: 'Uncharted Territories', topic: 'Geography, history and the future', url: 'https://unchartedterritories.tomaspueyo.com/feed', good: 2 },
+      { name: 'Noahpinion', topic: 'Economics and policy opinion', url: 'https://www.noahpinion.blog/feed', good: 2 },
+      { name: 'The Intrinsic Perspective', topic: 'Science and culture', url: 'https://www.theintrinsicperspective.com/feed', good: 2 },
+      { name: 'Persuasion', topic: 'Political opinion', url: 'https://www.persuasion.community/feed', good: 2 },
+      { name: 'Palladium', topic: 'Governance and civilisation', url: 'https://www.palladiummag.com/feed/', good: 2 },
+      { name: 'The Marginalian', topic: 'Literature and how to live', url: 'https://www.themarginalian.org/feed/', good: 2 },
+      { name: 'Behavioral Scientist', topic: 'How people decide', url: 'https://behavioralscientist.org/feed/', good: 2 }
+    ];
+    // Signs of an argument rather than a report: reasons, objections, conditions, inference.
+    const ARGUES = /\b(because|therefore|however|although|whereas|unless|instead|suppose|imagine|assum\w+|argu(?:e|es|ed|ing|ment|ments)|claims?|evidence|implie[sd]|imply|paradox\w*|trade-?offs?|intuition|hypothes[ie]s|counter\w*|objection|in other words|on the other hand|it follows|why)\b/gi;
+    const THIN_TITLE = /^\d+ |\b(what to know|here[’']s (how|what)|things to|tips|ways (to|for)|explained in|gift|christmas|holiday|top \d+|\d+ (best|things|ways|tips|charts|maps)|announc\w*|updates?|launch\w*)\b/i;
+    const SCREEN_MUSIC = /\b(films?|filmmakers?|cinema\w*|movies?|hollywood|bollywood|box office|netflix|songs?|singers?|musicians?|albums?|concerts?|music|playlists?|rappers?|k-pop|jazz)\b/gi;
+    const hits = (re, t) => (t.match(re) || []).length;
+    function depth(e, source) {
+      const text = plainText(e), words = wordCount(text), body = tokens(text);
+      if ((text.match(/[^\u0000-\u024F\u2000-\u22FF]/g) || []).length > text.length * 0.05) return -99;           // not in English
+      if (hits(SCREEN_MUSIC, e.title) || hits(SCREEN_MUSIC, text) / words > 0.006) return -99;                     // no film or music
+      const paras = e.sections.flatMap(s => s.paragraphs), bullets = paras.filter(p => p.startsWith('• ')).length / paras.length;
+      return (source.good ?? 2) * 1.5
+        + Math.min(3.5, hits(ARGUES, text) / words * 1000 / 4)
+        + (words < 900 ? 0 : words < 1200 ? 0.7 : words <= 3800 ? 1.8 : 0.9)
+        + Math.min(1.5, Math.max(0, new Set(body).size / Math.sqrt(body.length || 1) / 8 - 1.2))
+        - (THIN_TITLE.test(e.title) ? 3 : 0) - (bullets > 0.3 ? 2 : 0);
+    }
+    const VOCAB = {
+      'Work': 'workplace hire hiring manager management leadership company employee worker job strategy startup business career productivity organization firm brand consumer retail entrepreneur',
+      'Tech': 'technology tech ai software algorithm computer data robot internet chatbot digital app engineer model automation',
+      'Health & Science': 'health food diet exercise sleep brain medicine medical body nutrition disease scientist biology patient fitness muscle',
+      'Ideas & Society': 'society politics political democracy philosophy philosopher ethics moral justice government law history education city climate religion freedom policy',
+      'Mind & Speech': 'psychology psychologist mind emotion memory attention habit bias decision conversation language communication persuasion argument speech listen storytelling thinking reasoning belief'
+    };
+    const STOP = new Set('about above after again against all also although always among and another any are around because been before being between both but can could did does doing done down during each even ever every few first for from get give given goes going good great had has have having her here him his how however into its itself just know last less let like likely little long look made make makes making many may maybe might more most much must need never new next not now off often one only other others our out over own part people perhaps place put rather really right said same say says see seem she should since some something still such take tell than that the their them themselves then there these they thing things think this those though through time today together too two under until upon use used using very want was way well were what when where whether which while who whom whose why will with within without would year years yet you your'.split(' '));
+    const stem = w => w.length > 4 ? w.replace(/ies$/, 'y').replace(/(ing|ed|es|s)$/, '') : w;
+    const tokens = t => (String(t).toLowerCase().match(/[a-z][a-z-]*[a-z]/g) || []).filter(w => !STOP.has(w)).map(stem);
+    const plainText = e => e.sections.flatMap(s => s.paragraphs).join(' ');
+    const wordCount = t => (String(t).match(/\S+/g) || []).length;
+    const minutes = e => (e.mins ??= Math.max(1, Math.round(wordCount(plainText(e)) / 220)));
+    const unread = () => state.essays.filter(e => !state.finished[e.id]);
+    const linkId = url => { let h = 5381, g = 52711; for (const c of url) { h = (h * 33 ^ c.charCodeAt(0)) >>> 0; g = (g * 31 + c.charCodeAt(0)) >>> 0; } return 'essay-feed-' + h.toString(36) + g.toString(36); };
+
+    // Words you keep coming back to: lines you saved, essays you finished or rated well.
+    function learnedWords() {
+      const n = {};
+      const add = (t, k) => tokens(t).forEach(w => { if (w.length > 3) n[w] = (n[w] || 0) + k; });
+      state.highlights.slice(0, 80).forEach(h => add(h.text, 1));
+      state.essays.forEach(e => {
+        const liked = ['useful', 'used'].includes(state.feedback[e.id]);
+        if (liked || (state.finished[e.id] && state.feedback[e.id] !== 'not_useful')) add(`${e.title} ${e.subtitle}`, liked ? 4 : 1);
+      });
+      return new Set(Object.entries(n).filter(([, k]) => k > 1).sort((a, b) => b[1] - a[1]).slice(0, 50).map(([w]) => w));
+    }
+    // How telling each word is: one found in every essay says little, a rare one says a lot.
+    function rarity(texts) {
+      const df = {};
+      texts.forEach(t => new Set(tokens(t)).forEach(w => df[w] = (df[w] || 0) + 1));
+      return w => Math.min(1, Math.max(0.05, Math.log((texts.length + 1) / (df[w] || 1)) / 3));
+    }
+    function match(title, text, learned, rare = () => 1) {
+      const count = {}; const body = tokens(text);
+      body.forEach(w => count[w] = (count[w] || 0) + 1);
+      const inTitle = new Set(tokens(title)), scale = 1000 / Math.max(700, wordCount(text));
+      let best = null;
+      for (const p of state.pillars) {
+        const vocab = new Set([...tokens(VOCAB[p.id] || ''), ...tokens(`${p.name} ${p.themes}`)]);
+        let fit = 0;
+        vocab.forEach(w => { fit += rare(w) * (Math.min(6, (count[w] || 0) * scale) + (inTitle.has(w) ? 6 : 0)); });
+        if (!best || fit > best.fit) best = { pillar: p, fit };
+      }
+      let echo = 0;
+      learned.forEach(w => { if (count[w]) echo += rare(w) * (inTitle.has(w) ? 2 : 0.5); });
+      return best && { pillar: best.pillar.id, fit: best.fit, taste: Math.min(1.5, echo / 2) + Math.min(1, ((best.pillar.weight || 10) - 10) / 10) };
+    }
+
+    function readFeed(xml, source) {
+      const doc = new DOMParser().parseFromString(xml, 'text/xml');
+      const pick = (el, names) => { for (const n of names) { const x = [...el.children].find(c => c.nodeName === n); if (x) return x; } };
+      return [...doc.querySelectorAll('item, entry')].map(el => {
+        const link = pick(el, ['link']);
+        const url = (link?.getAttribute('href') || link?.textContent || '').trim();
+        const by = pick(el, ['dc:creator', 'author']);
+        const author = (by?.querySelector('name')?.textContent || by?.textContent || '').trim().split(', ')[0];
+        const markup = pick(el, ['content:encoded', 'content', 'description'])?.textContent || '';
+        const title = (pick(el, ['title'])?.textContent || '').trim();
+        const summary = pick(el, ['summary', 'description'])?.textContent || '';
+        return article({ url, title, author, summary, markup, source, date: (pick(el, ['published', 'pubDate', 'updated'])?.textContent || '').trim() });
+      }).filter(Boolean);
+    }
+    const SKIP_TITLE = /^issue \d+|weekly dose|trades for|out today|knowledge base|podcast|discussion post|reading list|tidbits|highlights from|episode|^meet the|watch #|announcements|posts of 20|round-?up|open thread|quiz|curated by|\bbest of\b|transcript|interview|newsletter|links? for|year in review|q&a|crossword|giveaway|subscribe/i;
+    const SKIP_PARA = /^(read more|listen to|subscribe|sign up|share this|this article (is|was)|thanks for reading|leave a comment|photo|image|credit)|for paid subscribers|upgrade to paid|^\W*$/i;
+    function article({ url, title, author, summary, markup, source, date }) {
+      if (!/^https:\/\//.test(url) || !title || SKIP_TITLE.test(title) || /for paid subscribers|keep reading with a/i.test(markup)) return null;
+      const body = new DOMParser().parseFromString(markup, 'text/html').body;
+      body.querySelectorAll('figure, script, style, iframe, form, button, table, aside, nav, sup, .subscription-widget-wrap, .footnote').forEach(n => n.remove());
+      const clean = n => n.textContent.replace(/\s+/g, ' ').trim();
+      const sections = [{ heading: '', paragraphs: [] }];
+      body.querySelectorAll('h1, h2, h3, p, li').forEach(n => {
+        const text = clean(n);
+        if (/^H[123]$/.test(n.tagName)) { if (text && text.length < 140) sections.push({ heading: text, paragraphs: [] }); return; }
+        if (n.tagName === 'LI' && n.querySelector('p')) return;
+        if (text.length < 3 || (text.length < 160 && SKIP_PARA.test(text))) return;
+        sections.at(-1).paragraphs.push(n.tagName === 'LI' ? '• ' + text : text);
+      });
+      let kept = sections.filter(s => s.paragraphs.length);
+      while (kept.length > 9) { const s = kept.splice(-1)[0]; kept.at(-1).paragraphs.push(...s.paragraphs); }
+      const words = wordCount(kept.flatMap(s => s.paragraphs).join(' '));
+      if (words < 650 || words > 7000) return null;
+      const lead = clean(new DOMParser().parseFromString(summary, 'text/html').body);
+      const first = kept[0].paragraphs[0];
+      const standfirst = lead.length > 40 && lead.length < 320 ? lead : first.length < 260 ? first : first.slice(0, 220).replace(/\s\S*$/, '') + '…';
+      return { id: linkId(url), title, subtitle: standfirst, author: author && author.length < 60 && !/@/.test(author) ? author : source.name, source: source.name, url, licence: source.licence || '',
+        published: date, footnotes: {}, brief: null, sections: kept.map((s, i) => ({ ...s, id: `sec-${i + 1}`, roman: ROMAN[i] })) };
+    }
+
+    const DAILY_NEW = 3, MOST_UNREAD = 14;
+    const activeSources = () => [...SOURCES, ...state.sources.own].filter(s => !state.sources.off.includes(s.url));
+    let finding = false;
+    async function findReads(byHand = false) {
+      if (finding || (!byHand && state.lookedOn === morningKey())) return;
+      finding = true; shelfNote('Looking for new reads…');
+      const results = await Promise.all(activeSources().map(async s => {
+        const late = new Promise((_, no) => setTimeout(() => no(new Error('slow')), 15000));       // one slow site must not hold up the rest
+        try { return { s, list: readFeed(await Promise.race([native('feed', { url: s.url }), late]), s) }; } catch (e) { return { s, failed: true }; }
+      }));
+      const reached = results.filter(r => !r.failed);
+      finding = false;
+      if (!reached.length) { shelfNote(activeSources().length ? 'Could not reach the publications. Folio will try again later.' : 'All sources are switched off.'); return; }
+      pruneShelf();
+      const have = new Set([...state.seen, ...state.essays.map(e => e.id)]);
+      const learned = learnedWords(), found = new Map();
+      const rare = rarity(reached.flatMap(r => r.list).map(plainText));
+      reached.forEach(r => r.list.forEach(e => {
+        if (have.has(e.id) || found.has(e.id)) return;
+        const m = match(e.title, plainText(e), learned, rare);
+        const deep = depth(e, r.s);
+        if (deep < 4) return;                                 // any subject is welcome, thin pieces are not
+        const home = m.fit >= 4 || !state.pillars.some(p => p.id === 'Ideas & Society') ? m.pillar : 'Ideas & Society';
+        found.set(e.id, { ...e, pillar: home, india: r.s.india, x: r.s.x, score: deep + m.taste });
+      }));
+      const room = Math.max(0, MOST_UNREAD - unread().length);
+      const wanted = byHand ? DAILY_NEW : Math.min(room, state.seen.length && !state.restock ? DAILY_NEW : 6);
+      state.restock = false;
+      const waiting = {}; unread().forEach(e => waiting[e.pillar] = (waiting[e.pillar] || 0) + 1);
+      const chosen = [], pool = [...found.values()], usedSource = {};
+      while (chosen.length < wanted && pool.length) {        // best argued first, from varied writers, with one from India and one widely shared on X in every three
+        const value = e => e.score - 0.3 * (waiting[e.pillar] || 0) - 2.5 * (usedSource[e.source] || 0);
+        pool.sort((a, b) => value(b) - value(a));
+        const slot = chosen.length % DAILY_NEW, batch = chosen.slice(chosen.length - slot);
+        const need = slot === 1 && !batch.some(e => e.x) ? 'x' : slot === 2 && !batch.some(e => e.india) ? 'india' : '';
+        const at = Math.max(0, need ? pool.findIndex(e => e[need]) : 0);
+        const { score, ...e } = pool.splice(at, 1)[0];
+        e.good = Math.round(score * 10) / 10;
+        waiting[e.pillar] = (waiting[e.pillar] || 0) + 1; usedSource[e.source] = (usedSource[e.source] || 0) + 1;
+        chosen.push({ ...e, added: morningKey() });
+      }
+      state.essays.unshift(...chosen);
+      state.seen = [...state.seen, ...chosen.map(e => e.id)].slice(-1500);
+      state.lookedOn = morningKey();
+      saveState();
+      shelfNote(chosen.length ? `${chosen.length} new ${chosen.length === 1 ? 'read' : 'reads'} added today` : room || byHand ? 'Nothing good enough today' : 'You have plenty waiting, so nothing was added today');
+    }
+    // Reads you never opened make way after a month. Anything you started, saved from or finished stays.
+    function pruneShelf() {
+      const old = new Date(); old.setDate(old.getDate() - 30);
+      state.essays = state.essays.filter(e => !e.source || !e.added || e.added > dayKey(old) || state.finished[e.id] || (state.scroll[e.id] || 0) > 0.03
+        || e.id === state.activeEssayId || e.id === state.daily?.id || state.highlights.some(h => h.essayId === e.id));
+    }
+    let noteText = '';
+    function shelfNote(t) {
+      noteText = t;
+      if (studioOpen() && activeStudioTab === 'shelf' && !document.activeElement?.matches('.field')) renderStudioTab();
+    }
+    function toggleSource(url) {
+      const off = state.sources.off;
+      state.sources.off = off.includes(url) ? off.filter(u => u !== url) : [...off, url];
+      saveState();
+    }
+    async function addSource() {
+      const url = document.getElementById('source-url').value.trim();
+      if (!/^https:\/\/\S+\.\S+/.test(url)) { showToast('Paste a feed link that starts with https://'); return; }
+      if ([...SOURCES, ...state.sources.own].some(s => s.url === url)) { showToast('That source is already there'); return; }
+      const name = new URL(url).hostname.replace(/^www\./, '');
+      try {
+        const n = readFeed(await native('feed', { url }), { name }).length;
+        if (!n) { showToast('That link has no full essays Folio can read'); return; }
+        state.sources.own.push({ name, topic: 'Added by you', url });
+        saveState(); renderStudioTab(); showToast(`Added ${name}`);
+      } catch (e) { showToast('Could not open that feed'); }
+    }
+
+    // With a key: one new piece a day, argued around your interests.
+    const FORMS = ['an opinion piece that takes a clear side', 'an editorial that weighs a hard trade-off', 'a reflective essay built around one surprising observation', 'an analytical essay that takes apart a common belief'];
+    async function writeEssay(pillarId, topic) {
+      const p = state.pillars.find(x => x.id === pillarId) || state.pillars[0];
+      const S = { type: 'STRING' }, list = { type: 'ARRAY', items: S };
+      const form = FORMS[Math.floor(Date.now() / 864e5) % FORMS.length];
+      const recent = state.essays.slice(0, 25).map(e => e.title).join('; ');
+      const res = await callGemini(
+        `Write ${form}, 1,100 to 1,500 words, in 3 or 4 parts, for the topic "${p.name}" (${p.themes}).\n` +
+        (topic ? `Subject: "${topic}".\n` : `Choose a specific, contested question the reader would enjoy arguing about. They have been drawn to: ${[...learnedWords()].slice(0, 20).join(', ') || p.themes}. Avoid repeating these titles: ${recent}.\n`) +
+        `Make one precise claim, show the reasoning, give concrete examples, meet the strongest objection fairly and say what remains uncertain. ` +
+        `Do not invent studies, statistics, quotations or sources; use only widely known facts. Mark one place in the text with [1] and explain it in footnote1. ` +
+        `Then write a brief, and three questions that test analysis: one on a hidden assumption, one asking for the strongest counter-argument, one applying the idea to the reader's own work.`,
+        'You are a thoughtful essayist for a sharp general reader. Plain, exact, unhurried prose. No clichés, no filler, no lists in the essay.',
+        { type: 'OBJECT', required: ['title', 'subtitle', 'sections', 'brief', 'questions'], properties: {
+          title: S, subtitle: S, footnote1: S, questions: list,
+          sections: { type: 'ARRAY', items: { type: 'OBJECT', required: ['heading', 'paragraphs'], properties: { heading: S, quote: S, paragraphs: list } } },
+          brief: { type: 'OBJECT', required: ['takeaway', 'tradeoffs', 'lens', 'talkingPoints'], properties: { takeaway: S, tradeoffs: list, lens: S, talkingPoints: list } } } });
+      const essay = { id: 'essay-ai-' + Date.now(), pillar: p.id, title: res.title, subtitle: res.subtitle, author: 'Written by AI', footnotes: res.footnote1 ? { 1: res.footnote1 } : {},
+        sections: res.sections.slice(0, 10).map((s, i) => ({ ...s, id: `sec-${i + 1}`, roman: ROMAN[i] })), brief: res.brief, questions: res.questions.slice(0, 3), added: morningKey() };
+      if (!wordCount(plainText(essay))) throw new Error('Gemini sent back an empty essay');
+      state.essays.unshift(essay);
+      saveState();
+      return essay;
+    }
+    let writing = false;
+    async function writeForToday() {
+      if (writing || state.wroteOn === morningKey()) return;
+      writing = true;
+      try {
+        const ai = await native('ai');
+        if (!ai.key || !ai.daily) return;
+        const waiting = {}; unread().forEach(e => waiting[e.pillar] = (waiting[e.pillar] || 0) + 1);
+        const p = [...state.pillars].sort((a, b) => (b.weight || 10) / (1 + (waiting[b.id] || 0)) - (a.weight || 10) / (1 + (waiting[a.id] || 0)))[0];
+        await writeEssay(p.id, '');
+        state.wroteOn = morningKey();
+        saveState();
+        shelfNote(noteText);
+      } catch (e) { shelfNote(`Today’s AI essay didn’t arrive: ${e?.message || e}`); }
+      finally { writing = false; }
+    }
+    // Nothing is added while an essay from an earlier day is waiting, so missed days don't pile up.
+    function growLibrary() {
+      if (dailyWaiting() && state.lookedOn) { noteText = 'New reads are paused until you finish the essay that is waiting'; return; }
+      findReads().then(writeForToday);
+    }
+
+    // =========================================================================
+    // PRACTICE: think it through, then say it
+    // =========================================================================
+    const THINK = [
+      ['What is the main claim, in one sentence? What is it really arguing against?', 'Which piece of evidence carries the most weight here? What would weaken it?', 'What does the writer show, and what do they only assert?'],
+      ['Make the strongest case against this essay, as someone who believes it.', 'What must be true for this argument to work? Which of those things is least certain?', 'Who would disagree with this, and what do they see that the writer misses?'],
+      ['Where does this show up in your own work this month? What would you do differently?', 'If this is right, what happens next, and what happens after that?', 'What would you need to see to change your mind about this?']
+    ];
+    const SPEAK = { name: 'Explain', secs: 90, ask: 'Explain it to a friend who has never heard of it.', shape: 'Start with a story or an example. Then the idea. Then why it matters.' };
+    const seed = id => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const questionsFor = e => e.questions?.length ? e.questions : THINK.map((q, i) => q[(seed(e.id) + i) % q.length]);
+    const practiceOf = id => (state.practice[id] ??= { answers: [] });
+    let answerTimer;
+    function saveAnswer(id, i, value) {
+      practiceOf(id).answers[i] = value;
+      clearTimeout(answerTimer); answerTimer = setTimeout(saveState, 600);
+    }
+    function speakCard() {
+      const now = SPEAK;
+      return `
+        <div class="flex items-end justify-between gap-6">
+          <div>
+            <div class="label mb-3">Explain it aloud, 90 seconds</div>
+            <p class="font-serif text-[21px] text-ink leading-snug">${now.ask}</p>
+            <p class="text-[13px] text-soft mt-2">${now.shape}</p>
+          </div>
+          <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+            <svg class="w-14 h-14 -rotate-90" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--rule)" stroke-width="2.5"></circle><circle id="recall-ring" cx="22" cy="22" r="18" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="113.1" stroke-dashoffset="0" style="transition: stroke-dashoffset .95s linear"></circle></svg>
+            <span id="recall-sec" class="absolute font-mono text-[12px] text-ink">${now.secs}s</span>
+          </div>
+        </div>`;
+    }
+    function practiceHTML(essay) {
+      const saved = practiceOf(essay.id).answers;
+      return `
+        <div id="sec-recall" class="scroll-mt-24 pt-10 border-t border-rule">
+          <span class="label text-red block mb-1">${ROMAN[essay.sections.length + 1]}. Practice</span>
+          <h2 class="font-serif text-3xl text-ink">Think it through, then say it</h2>
+          <div class="space-y-8 mt-8">
+            ${questionsFor(essay).map((q, i) => `
+              <label class="block"><span class="block font-serif text-[19px] text-ink leading-snug mb-3">${esc(q)}</span>
+              <textarea rows="2" id="think-${i}" oninput="saveAnswer('${essay.id}', ${i}, this.value)" placeholder="A sentence or two" class="field leading-relaxed">${esc(saved[i] || '')}</textarea></label>`).join('')}
+            <div class="flex justify-end"><button id="think-btn" onclick="checkThinking('${essay.id}')" class="btn">Challenge my thinking</button></div>
+            <div id="think-result"></div>
+          </div>
+          <div class="mt-12 pt-8 border-t border-rule">
+            <div id="speak-card">${speakCard()}</div>
+            <div class="flex flex-wrap gap-3 mt-6">
+              <button id="voice-btn" onclick="toggleVoiceRecall()" class="btn red"><span id="voice-btn-label">Start speaking</span></button>
+              <button onclick="startRecallCountdown()" class="btn">Time me without the mic</button>
+            </div>
+            <textarea id="recall-textarea" rows="4" placeholder="Your words appear here as you speak. You can also type." class="field leading-relaxed mt-5"></textarea>
+            <div id="take-result" class="mt-4"></div>
+            <div class="flex justify-end mt-4"><button id="sharpen-btn" onclick="sharpenPitchWithGemini('${essay.id}')" class="btn">Coach me</button></div>
+            <div id="recall-critique" class="hidden pt-4 border-t border-rule space-y-3 text-sm"></div>
+          </div>
+        </div>`;
+    }
+    const FILLERS = ['um', 'uh', 'er', 'you know', 'i mean', 'sort of', 'kind of', 'basically', 'actually', 'literally', 'honestly', 'obviously', 'to be honest', 'at the end of the day'];
+    function measure(text, secs) {
+      const t = ' ' + text.toLowerCase().replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+      const fillers = FILLERS.map(f => [f, t.split(` ${f} `).length - 1]).filter(([, n]) => n);
+      const words = wordCount(text);
+      return { words, secs: Math.round(secs), wpm: Math.round(words / secs * 60), fillers };
+    }
+    function finishTake(text, secs) {
+      if (secs < 5 || wordCount(text) < 8) return;
+      const m = measure(text, secs), n = m.fillers.reduce((a, [, k]) => a + k, 0);
+      state.takes = [{ day: dayKey(), essay: state.essays.find(e => e.id === state.activeEssayId)?.title || '', kind: SPEAK.name, wpm: m.wpm, fillers: n, secs: m.secs }, ...state.takes].slice(0, 200);
+      markReadToday(); saveState();
+      const pace = m.wpm < 110 ? 'Unhurried. Try a little more energy.' : m.wpm <= 165 ? 'A clear, easy pace to follow.' : 'Quick. Pause after your main point.';
+      const box = document.getElementById('take-result');
+      if (box) box.innerHTML = `<p class="font-serif text-[19px] text-ink">${m.wpm} words a minute. ${pace}</p><p class="text-[13px] text-soft mt-1">${n ? `Filler words: ${m.fillers.map(([f, k]) => `${esc(f)} ${k}`).join(', ')}.` : 'No filler words heard.'}</p>`;
+    }
+    async function checkThinking(id) {
+      const essay = state.essays.find(e => e.id === id), qs = questionsFor(essay);
+      const answers = qs.map((q, i) => [q, document.getElementById(`think-${i}`).value.trim()]).filter(([, a]) => a);
+      if (!answers.length) { showToast('Answer at least one question first'); return; }
+      const btn = document.getElementById('think-btn'), out = document.getElementById('think-result');
+      btn.disabled = true; btn.textContent = 'Reading your answers…';
+      try {
+        const S = { type: 'STRING' };
+        const res = await callGemini(`Essay: "${essay.title}"\n\n${plainText(essay).slice(0, 14000)}\n\nThe reader's answers:\n${answers.map(([q, a]) => `Q: ${q}\nA: ${a}`).join('\n\n')}\n\nSay what is strong in their reasoning, name the biggest gap (a missed assumption, weak evidence or leap in logic), and ask one harder follow-up question.`,
+          'You are a rigorous, kind tutor in critical thinking. Be specific to their words. Two or three sentences each. Never flatter.', { type: 'OBJECT', required: ['strong', 'gap', 'next'], properties: { strong: S, gap: S, next: S } });
+        out.innerHTML = `<div class="border-l-2 border-red pl-5 space-y-3 text-[15px] text-ink leading-relaxed"><p>${esc(res.strong)}</p><p>${esc(res.gap)}</p><p class="font-serif text-[19px]">${esc(res.next)}</p></div>`;
+      } catch (e) { out.innerHTML = `<p class="text-[13px] text-red">${esc(aiError(e))}</p>`; }
+      finally { btn.disabled = false; btn.textContent = 'Challenge my thinking'; }
+    }
+
+    // Reading speed: counts only time with the essay in front of you and recent movement.
+    setInterval(() => {
+      const id = state.activeEssayId;
+      if (document.hidden || !document.hasFocus() || studioOpen() || state.finished[id] || scrollY < innerHeight * 0.65 || Date.now() - lastTouch > 150e3) return;
+      state.readSecs[id] = (state.readSecs[id] || 0) + 5;
+      state.readLog[dayKey()] = (state.readLog[dayKey()] || 0) + 5;
+      if (state.readSecs[id] % 60 === 0) saveState();
+    }, 5000);
+    function finishEssay(id) {
+      if (id === state.daily?.id && !state.daily.done) { state.daily.done = true; if (state.finished[id]) saveState(); }
+      if (state.finished[id]) return;
+      state.finished[id] = dayKey();
+      const wpm = Math.round(wordCount(plainText(state.essays.find(e => e.id === id))) / ((state.readSecs[id] || 0) / 60));
+      if (wpm > 80 && wpm < 600) state.speeds = [wpm, ...state.speeds].slice(0, 100);     // outside this, it was skimmed or left open
+    }
+    const readingSpeed = () => { const s = state.speeds.slice(0, 5); return s.length ? Math.round(s.reduce((a, b) => a + b) / s.length) : 0; };
+
+    // Each morning (from 4 am) a different unread essay opens, once you have finished the last one. A missed essay waits for you.
+    // The best-argued ones come up sooner.
+    // With nothing unread left, it brings back the essay you finished longest ago.
+    const morningKey = () => dayKey(new Date(Date.now() - 4 * 3600e3));
+    const dailyDone = () => !!state.daily && (state.daily.done || (!!state.finished[state.daily.id] && !state.daily.again));
+    const dailyWaiting = () => !!state.daily && !dailyDone() && !!state.daily.since && state.daily.since < morningKey();
+    function sinceWhen() {
+      const [y, m, d] = state.daily.since.split('-').map(Number), then = new Date(y, m - 1, d), now = new Date(Date.now() - 4 * 3600e3);
+      const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - then) / 864e5);
+      return days === 1 ? 'yesterday' : days < 7 ? then.toLocaleDateString(undefined, { weekday: 'long' }) : then.toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+    }
+    function skipDaily() {
+      state.daily = { ...state.daily, done: true, day: '' };
+      pickForToday(); renderArticleOfTheDay(); goToPlace(); growLibrary();
+    }
+    let lastTouch = 0;
+    function pickForToday() {
+      const today = morningKey();
+      if (state.daily?.day === today) return false;
+      if (!state.daily) {                       // first run: what is open now is today's essay
+        state.daily = { day: today, id: state.activeEssayId };
+        state.picked = [state.activeEssayId];
+        saveState();
+        return false;
+      }
+      const last = state.essays.find(e => e.id === state.daily.id);
+      if (last && !dailyDone()) {
+        const moved = state.activeEssayId !== last.id;
+        state.daily = { ...state.daily, since: state.daily.since || state.daily.day, day: today };
+        state.activeEssayId = last.id;
+        saveState();
+        return moved;
+      }
+      const others = state.essays.filter(e => e.id !== state.daily.id);
+      let pool = others.filter(e => !state.finished[e.id]);
+      const again = !pool.length;
+      if (again) {
+        pool = others.sort((a, b) => (state.finished[a.id] || '').localeCompare(state.finished[b.id] || '')).slice(0, 1);
+      } else {
+        const narrow = keep => { const some = pool.filter(keep); if (some.length) pool = some; };
+        narrow(e => !state.picked.includes(e.id));
+        narrow(e => minutes(e) >= 4);
+      }
+      if (!pool.length) pool = last ? [last] : [state.essays[0]];
+      const weight = e => (e.good || 6) ** 2;
+      let roll = Math.random() * pool.reduce((t, e) => t + weight(e), 0);
+      const pick = pool.find(e => (roll -= weight(e)) < 0) || pool[0];
+      state.daily = { day: today, id: pick.id, again };
+      state.picked = [...state.picked.filter(id => id !== pick.id), pick.id].slice(-200);
+      state.activeEssayId = pick.id;
+      saveState();
+      return true;
+    }
+    // Folio left open overnight: change when you come back, never while you are reading or timing.
+    function morningCheck() {
+      if (document.hidden || isTimerRunning || Date.now() - lastTouch < 30 * 60e3 || studioOpen()) return;
+      if (!pickForToday()) return;
+      renderArticleOfTheDay();
+      goToPlace();
+      growLibrary();
+    }
+    window.addEventListener('focus', morningCheck);
+    document.addEventListener('visibilitychange', morningCheck);
+
+    function goToPlace() {
+      const place = state.scroll[state.activeEssayId] || 0;
+      const top = state.finished[state.activeEssayId] || place < 0.03 ? 0 : place;
+      scrollTo({ top: top * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' });
+    }
+
+    function renderArticleOfTheDay() {
+      const essay = state.essays.find(e => e.id === state.activeEssayId) || state.essays[0];
+      state.activeEssayId = essay.id;
+      tocIds = null;
+      const stage = document.getElementById('article-stage');
+      const { fontSize, lineHeight } = state.prefs;
+      const fb = state.feedback[essay.id] || null;
+      let pIdxGlobal = 0;
+
+      // Build TOC items for both Intro section and Bottom Dock popover
+      const tocItems = [
+        ...essay.sections.map((s, idx) => ({ id: s.id || `sec-${idx+1}`, label: `${s.roman || (idx+1)}. ${s.heading || 'Opening'}` })),
+        { id: 'sec-brief', label: `${ROMAN[essay.sections.length]}. Executive Brief` },
+        { id: 'sec-recall', label: `${ROMAN[essay.sections.length + 1]}. Practice` }
+      ];
+
+      document.getElementById('popover-toc-list').innerHTML = tocItems.map(item => `
+        <a href="#${item.id}" onclick="closeAllDockPopovers()" class="block py-1 text-ink hover:text-red underline underline-offset-4 decoration-[var(--rule)] transition">${esc(item.label)}</a>
+      `).join('');
+
+      tocIds = tocItems.map(i => i.id);
+      document.getElementById('rail-toc-list').innerHTML = tocItems.map(i => `<a href="#${i.id}" onclick="closeStudioMenu()" data-sec="${i.id}">${esc(i.label.replace(/^[IVX\d]+\. /, ''))}</a>`).join('');
+      renderRail();
+
+      stage.innerHTML = `
+        <!-- 1. COVER -->
+        <section id="cover-section">
+          <div class="cover-art">${molten(essay.id, 'cover')}</div>
+          <div class="cover-text">
+            <div class="label">${essay.id === state.daily?.id ? (dailyWaiting() ? `Waiting since ${sinceWhen()} &nbsp;·&nbsp; ` : state.daily.again ? 'Worth another read &nbsp;·&nbsp; ' : 'Today’s essay &nbsp;·&nbsp; ') : ''}<span class="text-red">${esc(essay.pillar)}</span> &nbsp;·&nbsp; ${esc(essay.author)}${essay.source && essay.source.toLowerCase() !== essay.author.toLowerCase() ? `, ${esc(essay.source)}` : ''} &nbsp;·&nbsp; ${minutes(essay)} min read${essay.id === state.daily?.id && dailyWaiting() ? ' &nbsp;·&nbsp; <button onclick="skipDaily()" class="underline underline-offset-4" style="color: #fff">Skip it</button>' : ''}</div>
+            <h1 ${essay.title.length > 64 ? 'style="font-size: clamp(32px, 3.9vw, 54px); line-height: 1.06"' : ''}>${esc(essay.title)}</h1>
+            <a href="#intro-section" class="begin">Begin reading <span>↓</span></a>
+          </div>
+        </section>
+
+        <!-- 2. STANDFIRST AND HOW TO READ -->
+        <section id="intro-section" class="sheet" style="padding-top: 88px; padding-bottom: 72px;">
+          <p class="font-serif text-[27px] text-ink leading-[1.35] mb-14" style="text-wrap: pretty">${esc(essay.subtitle)}</p>
+          <ol class="steps">
+            <li>Read straight through. Notes sit beside the text, or open where you tap.</li>
+            <li>Click a paragraph to save the line.</li>
+            <li>Close by thinking it through and saying it out loud.</li>
+          </ol>
+          <button onclick="startSilentTimer()" id="intro-timer-btn" class="btn mt-10">${isTimerRunning ? 'Focus timer running' : 'Start a 60-minute focus'}</button>
+          <div class="only-narrow pt-14">
+            <h2 class="font-serif text-2xl text-ink mb-4">Contents</h2>
+            <nav class="space-y-2.5 font-serif text-base">
+              ${tocItems.map(item => `<div><a href="#${item.id}" class="text-ink hover:text-red underline underline-offset-4 decoration-rule transition">${esc(item.label)}</a></div>`).join('')}
+            </nav>
+          </div>
+        </section>
+
+        <!-- 3. IMMERSIVE LONGFORM ARTICLE BODY -->
+        <article class="sheet pb-20">
+          <div id="article-prose" class="font-serif space-y-16" style="font-size: ${fontSize}px; line-height: ${lineHeight};">
+            ${essay.sections.map((sec, sIdx) => `
+              <section id="${sec.id || `sec-${sIdx+1}`}" class="space-y-6 scroll-mt-24">
+                ${sec.heading ? `
+                  <div class="pt-2">
+                    <span class="label text-red block mb-1.5">Part ${sec.roman || (sIdx+1)}</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-normal tracking-tight text-ink leading-tight">${esc(sec.heading)}</h2>
+                  </div>
+                ` : ''}
+                ${sec.quote ? `
+                  <blockquote class="border-l-2 border-red pl-6 py-1 my-8 italic text-soft text-[1.08em] leading-relaxed">
+                    “${esc(sec.quote)}”
+                  </blockquote>
+                ` : ''}
+                ${sec.paragraphs.map((p, pIdx) => {
+                  const pid = `${essay.id}-p-${pIdxGlobal++}`;
+                  const isFirst = sIdx === 0 && pIdx === 0;
+                  const isSaved = state.highlights.some(h => h.essayId === essay.id && h.paraId === pid);
+                  return `
+                    <p id="${pid}" onclick="toggleSaveLine(event, '${essay.id}', '${pid}')" class="para-block ${isFirst ? 'drop-cap' : ''} ${isSaved ? 'is-saved' : ''}">
+                      ${formatFootnotes(p, essay.id)}${[...new Set([...p.matchAll(/\[(\d+)\]/g)].map(m => m[1]))].filter(n => essay.footnotes?.[n]).map(n => `<span class="sidenote" data-note="${n}"><b>${n}</b>${esc(essay.footnotes[n])}</span>`).join('')}
+                    </p>
+                  `;
+                }).join('')}
+              </section>
+            `).join('')}
+            ${essay.url ? `<p class="label border-t border-rule pt-4">${esc(essay.author)}${essay.source && essay.source.toLowerCase() !== essay.author.toLowerCase() ? `, ${esc(essay.source)}` : ''}${essay.licence ? `, ${esc(essay.licence)}. Text only` : ''}. <a href="${esc(essay.url)}" class="underline underline-offset-4 hover:text-red">Open the original</a></p>` : ''}
+          </div>
+        </article>
+
+        <!-- 4. END-OF-ARTICLE SYNTHESIS (IN-FLOW, MINIMALIST) -->
+        <section class="sheet pb-36 space-y-20 pt-10">
+
+          <!-- IV. Executive Brief (Clean Typographic Layout) -->
+          <div id="sec-brief" class="scroll-mt-24 space-y-8">
+            <div class="flex items-end justify-between gap-4 border-b border-rule pb-4">
+              <div>
+                <span class="label text-red block mb-1">${ROMAN[essay.sections.length]}. Executive Brief</span>
+                <h2 class="font-serif text-3xl font-normal text-ink">Distilled for Leadership</h2>
+              </div>
+              <button id="refresh-brief-btn" onclick="refreshBriefWithGemini('${essay.id}')" class="font-mono text-[11px] text-muted hover:text-red underline underline-offset-4 transition">
+                ${essay.brief ? 'Regenerate' : 'Generate with AI'}
+              </button>
+            </div>
+
+            ${essay.brief ? `
+              <div class="space-y-8">
+                <div>
+                  <div class="label text-muted mb-2">3-Sentence Takeaway</div>
+                  <p class="font-serif text-lg text-ink leading-relaxed">${esc(essay.brief.takeaway)}</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-2">
+                  <div>
+                    <div class="label text-muted mb-2.5">2 Trade-Offs</div>
+                    <ul class="space-y-2.5 text-sm text-soft leading-relaxed list-disc pl-4">
+                      ${essay.brief.tradeoffs.map(t => `<li>${esc(t)}</li>`).join('')}
+                    </ul>
+                  </div>
+                  <div>
+                    <div class="label text-muted mb-2.5">1 Mental Model</div>
+                    <p class="text-sm text-ink leading-relaxed font-medium">${esc(essay.brief.lens)}</p>
+                  </div>
+                </div>
+
+                <div class="pt-2">
+                  <div class="label text-muted mb-3">2 Conversation-Ready Talking Points</div>
+                  <div class="space-y-4">
+                    ${essay.brief.talkingPoints.map(tp => `
+                      <div class="flex items-start justify-between gap-4 border-l-2 border-rule pl-4 py-0.5">
+                        <p class="font-serif text-base italic text-ink leading-relaxed">“${esc(tp)}”</p>
+                        <button onclick="copyText(${js(tp)})" class="label hover:text-red shrink-0 pt-1">Copy</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            ` : `<p class="text-sm text-soft">Click “Generate with AI” to distill this essay into an Executive Brief.</p>`}
+          </div>
+
+          ${practiceHTML(essay)}
+
+          <!-- Minimal Feedback Footer -->
+          <div class="pt-8 border-t border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <span class="label text-muted">More like this?</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="rateEssay('${essay.id}', 'useful')" class="px-4 py-2 rounded-md border text-xs font-medium transition ${fb === 'useful' ? 'border-red bg-fill text-white' : 'border-rule text-soft hover:text-ink'}">Useful</button>
+              <button onclick="rateEssay('${essay.id}', 'used')" class="px-4 py-2 rounded-md border text-xs font-medium transition ${fb === 'used' ? 'border-red bg-fill text-white' : 'border-rule text-soft hover:text-ink'}">Used in Conversation</button>
+              <button onclick="rateEssay('${essay.id}', 'not_useful')" class="px-4 py-2 rounded-md border text-xs font-medium transition ${fb === 'not_useful' ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]' : 'border-rule text-soft hover:text-ink'}">Not Useful</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 6. PARAGRAPH HIGHLIGHTING, FOOTNOTES & HIGHLIGHTS DRAWER
+    // =========================================================================
+    function toggleSaveLine(event, essayId, paraId) {
+      if (event.target.closest('.fn-trigger, .sidenote') || String(getSelection())) return;
+      const text = state.essays.find(e => e.id === essayId).sections.flatMap(s => s.paragraphs)[Number(paraId.split('-p-').pop())];
+      const idx = state.highlights.findIndex(h => h.essayId === essayId && h.paraId === paraId);
+      if (idx >= 0) {
+        state.highlights.splice(idx, 1);
+        showToast('Line removed');
+      } else {
+        const essay = state.essays.find(e => e.id === essayId);
+        state.highlights.unshift({
+          id: 'hl-' + Date.now(),
+          essayId,
+          paraId,
+          essayTitle: essay?.title || 'Essay',
+          pillar: essay?.pillar || 'Work',
+          text: text.replace(/\[\d+\]/g, ''),
+          date: new Date().toLocaleDateString()
+        });
+        showToast('Line saved');
+      }
+      saveState();
+      const el = document.getElementById(paraId);
+      if (el) el.classList.toggle('is-saved');
+    }
+
+    function updateDockHighlightDot() {
+      const dot = document.getElementById('dock-hl-dot');
+      if (dot) dot.classList.toggle('hidden', state.highlights.length === 0);
+    }
+
+    function openFootnote(event, essayId, num) {
+      event.stopPropagation();
+      if (document.documentElement.classList.contains('notes')) {
+        const beside = event.target.closest('.para-block').querySelector(`[data-note="${num}"]`);
+        if (beside) { beside.classList.add('flash'); setTimeout(() => beside.classList.remove('flash'), 1400); return; }
+      }
+      const essay = state.essays.find(e => e.id === essayId);
+      const note = essay?.footnotes?.[num] || 'Inline reference cached locally.';
+      const pop = document.getElementById('footnote-popover');
+      document.getElementById('fn-title').textContent = `Note [${num}]`;
+      document.getElementById('fn-body').textContent = note;
+      pop.classList.remove('hidden');
+
+      const rect = event.target.getBoundingClientRect();
+      const top = Math.min(window.innerHeight - 150, rect.bottom + 10);
+      const left = Math.min(window.innerWidth - 360, Math.max(16, rect.left - 30));
+      pop.style.top = `${top}px`;
+      pop.style.left = `${left}px`;
+    }
+
+    function closeFootnote() {
+      document.getElementById('footnote-popover').classList.add('hidden');
+    }
+
+    function openHighlightsDrawer() {
+      closeAllDockPopovers();
+      const body = document.getElementById('highlights-drawer-body');
+      if (!state.highlights.length) {
+        body.innerHTML = `<p class="font-serif text-base text-soft">No lines saved yet. Click any paragraph while reading to capture it.</p>`;
+      } else {
+        body.innerHTML = state.highlights.map(h => `
+          <div class="pb-5 border-b border-rule space-y-2.5">
+            <div class="flex items-center justify-between label text-muted">
+              <span class="text-red">${esc(h.pillar)}</span>
+              <span>${esc(h.date)}</span>
+            </div>
+            <p class="font-serif text-base text-ink leading-relaxed border-l-2 border-red pl-3.5">“${esc(h.text)}”</p>
+            <div class="flex items-center justify-between text-[11px] text-muted">
+              <span class="truncate max-w-[200px]">${esc(h.essayTitle)}</span>
+              <div class="flex items-center gap-3 font-mono">
+                <button onclick="copyText(${js(h.text)})" class="hover:text-ink">Copy</button>
+                <button onclick="deleteHighlight('${h.id}')" class="hover:text-red">Remove</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('highlights-drawer-backdrop').classList.remove('hidden');
+      document.getElementById('highlights-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeHighlightsDrawer() {
+      document.getElementById('highlights-drawer-backdrop').classList.add('hidden');
+      document.getElementById('highlights-drawer').classList.add('translate-x-full');
+    }
+
+    function deleteHighlight(id) {
+      state.highlights = state.highlights.filter(h => h.id !== id);
+      saveState();
+      openHighlightsDrawer();
+      renderArticleOfTheDay();
+    }
+
+    // =========================================================================
+    // 7. FLOATING BOTTOM DOCK POPOVERS, THEME, TYPOGRAPHY & 60m TIMER
+    // =========================================================================
+    function closeAllDockPopovers() {
+      ['toc', 'theme', 'typo'].forEach(k => document.getElementById(`popover-${k}`).classList.add('hidden'));
+    }
+
+    function toggleDockPopover(key, event) {
+      event.stopPropagation();
+      const target = document.getElementById(`popover-${key}`);
+      const wasHidden = target.classList.contains('hidden');
+      closeAllDockPopovers();
+      if (wasHidden) target.classList.remove('hidden');
+    }
+
+    function applyPrefs() {
+      document.documentElement.setAttribute('data-theme', state.prefs.theme);
+      native('theme', { dark: state.prefs.theme === 'ink' });
+      document.getElementById('typo-size-slider').value = state.prefs.fontSize;
+      document.getElementById('typo-size-label').textContent = `${state.prefs.fontSize}px`;
+
+      const prose = document.getElementById('article-prose');
+      if (prose) {
+        prose.style.fontSize = `${state.prefs.fontSize}px`;
+        prose.style.lineHeight = state.prefs.lineHeight;
+      }
+
+      document.getElementById('theme-btn-paper').style.outline = state.prefs.theme === 'paper' ? '2px solid var(--red)' : 'none';
+      document.getElementById('theme-btn-ink').style.outline = state.prefs.theme === 'ink' ? '2px solid var(--red)' : 'none';
+
+      [1.62, 1.8, 2.0].forEach(v => {
+        const b = document.getElementById(`lh-btn-${v}`);
+        if (b) {
+          b.style.borderColor = state.prefs.lineHeight === v ? 'var(--red)' : 'var(--rule)';
+          b.style.color = state.prefs.lineHeight === v ? 'var(--red)' : 'var(--ink)';
+        }
+      });
+    }
+
+    function setTheme(t) {
+      state.prefs.theme = t;
+      applyPrefs();
+      saveState();
+    }
+
+    function setFontSize(v) {
+      state.prefs.fontSize = Number(v);
+      applyPrefs();
+      saveState();
+    }
+
+    function setLineHeight(v) {
+      state.prefs.lineHeight = v;
+      applyPrefs();
+      saveState();
+    }
+
+    function startSilentTimer() {
+      if (!isTimerRunning) toggleFocusTimer();
+      const btn = document.getElementById('intro-timer-btn');
+      if (btn) btn.textContent = 'Focus timer running';
+      showToast('60-minute focus session started');
+    }
+
+    const FOCUS_SECONDS = 3600;
+    let timerStart = 0, timerBase = 0, minutesCounted = 0;
+
+    function toggleFocusTimer() {
+      isTimerRunning = !isTimerRunning;
+      if (isTimerRunning) {
+        if (timerSeconds >= FOCUS_SECONDS) timerSeconds = 0;
+        timerBase = timerSeconds;
+        minutesCounted = Math.floor(timerSeconds / 60);
+        timerStart = Date.now();
+        timerInterval = setInterval(tickTimer, 1000);
+      } else {
+        countTimer();
+        clearInterval(timerInterval);
+      }
+      native('timer', { seconds: isTimerRunning ? FOCUS_SECONDS - timerSeconds : 0 });
+      refreshTimerUI();
+    }
+    function countTimer() {
+      timerSeconds = Math.min(FOCUS_SECONDS, timerBase + Math.floor((Date.now() - timerStart) / 1000));
+      const minutes = Math.floor(timerSeconds / 60);
+      if (minutes > minutesCounted) {
+        rollDay();
+        state.minutesLoggedToday += minutes - minutesCounted;
+        state.focusLog[dayKey()] = state.minutesLoggedToday;
+        minutesCounted = minutes;
+        markReadToday();
+        saveState();
+      }
+    }
+    function tickTimer() {
+      if (!isTimerRunning) return;
+      countTimer();
+      updateTimerDisplays();
+      if (timerSeconds >= FOCUS_SECONDS) {
+        toggleFocusTimer();
+        showToast('Focus hour complete');
+      }
+    }
+    function resetFocusTimer() {
+      if (isTimerRunning) toggleFocusTimer();
+      timerSeconds = 0;
+      refreshTimerUI();
+    }
+    function refreshTimerUI() {
+      updateTimerDisplays();
+      document.getElementById('popover-timer-toggle').textContent = isTimerRunning ? 'Pause' : 'Start';
+      document.getElementById('top-timer-badge').classList.toggle('hidden', !isTimerRunning && timerSeconds === 0);
+      const intro = document.getElementById('intro-timer-btn');
+      if (intro) intro.textContent = isTimerRunning ? 'Focus timer running' : 'Start a 60-minute focus';
+      if (!document.getElementById('studio-menu').classList.contains('hidden') && activeStudioTab === 'focus') renderStudioTab();
+    }
+
+    function updateTimerDisplays() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      const str = `${m}:${s}`;
+      document.getElementById('top-timer-badge').textContent = str;
+      document.getElementById('popover-timer-readout').textContent = `${str} / 60:00`;
+      const left = FOCUS_SECONDS - timerSeconds;
+      const down = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+      document.querySelector('#rail-timer span').textContent = down;
+      document.getElementById('rail-timer').classList.toggle('on', isTimerRunning);
+      const clock = document.getElementById('studio-timer-clock');
+      if (clock) {
+        clock.textContent = down;
+        [[0, 5], [5, 40], [40, 55], [55, 60]].forEach(([a, b], i) =>
+          document.querySelectorAll('.phases i')[i].style.setProperty('--p', Math.min(1, Math.max(0, (timerSeconds / 60 - a) / (b - a)))));
+      }
+    }
+
+    // =========================================================================
+    // 8. 30-SECOND ACTIVE RECALL & GEMINI AI ACTIONS
+    // =========================================================================
+    function startRecallCountdown() {
+      clearInterval(recallInterval);
+      const total = SPEAK.secs;
+      recallSeconds = total;
+      const ring = document.getElementById('recall-ring');
+      const txt = document.getElementById('recall-sec');
+      if (ring) ring.style.strokeDashoffset = 0;
+      if (txt) txt.textContent = `${total}s`;
+
+      recallInterval = setInterval(() => {
+        recallSeconds--;
+        if (txt) txt.textContent = `${recallSeconds}s`;
+        if (ring) ring.style.strokeDashoffset = 113.1 * (1 - recallSeconds / total);
+        if (recallSeconds <= 0) {
+          clearInterval(recallInterval);
+          if (isRecording) stopVoiceRecall();
+          showToast('Time’s up');
+        }
+      }, 1000);
+    }
+
+    let voiceBase = '', voiceText = '', voiceFrom = 0;
+    async function toggleVoiceRecall() {
+      if (isRecording) { stopVoiceRecall(); return; }
+      const ta = document.getElementById('recall-textarea');
+      voiceBase = ta.value ? ta.value.trimEnd() + ' ' : '';
+      try { await native('voiceStart'); }
+      catch (e) { showToast(String(e?.message || e)); return; }
+      isRecording = true; voiceText = ''; voiceFrom = Date.now();
+      document.getElementById('take-result').innerHTML = '';
+      document.getElementById('voice-btn').classList.add('is-recording');
+      document.getElementById('voice-btn-label').textContent = 'Stop';
+      startRecallCountdown();
+    }
+    function onVoiceText(text) {
+      const ta = document.getElementById('recall-textarea');
+      voiceText = text;
+      if (ta) ta.value = voiceBase + text;
+    }
+    function onVoiceEnd(message) {
+      if (message) showToast(message);
+      if (isRecording) stopVoiceRecall();
+    }
+    function stopVoiceRecall() {
+      const secs = (Date.now() - voiceFrom) / 1000;
+      setTimeout(() => finishTake(voiceText, secs), 1000);       // the last words arrive just after stopping
+      native('voiceStop');
+      clearInterval(recallInterval);
+      isRecording = false;
+      document.getElementById('voice-btn')?.classList.remove('is-recording');
+      const lbl = document.getElementById('voice-btn-label');
+      if (lbl) lbl.textContent = 'Start speaking';
+    }
+
+    async function sharpenPitchWithGemini(essayId) {
+      const input = document.getElementById('recall-textarea').value.trim();
+      if (!input) { showToast('Speak or type something first'); return; }
+      const essay = state.essays.find(e => e.id === essayId);
+      const btn = document.getElementById('sharpen-btn');
+      const out = document.getElementById('recall-critique');
+
+      btn.disabled = true;
+      btn.textContent = 'Listening back…';
+      out.classList.remove('hidden');
+      out.innerHTML = `<p class="font-mono text-xs text-muted">Reading what you said…</p>`;
+
+      try {
+        const schema = {
+          type: "OBJECT",
+          properties: {
+            score: { type: "STRING" },
+            critique: { type: "STRING" },
+            sharpenedPitch: { type: "STRING" }
+          },
+          required: ["score", "critique", "sharpenedPitch"]
+        };
+        const res = await callGemini(
+          `Essay: "${essay.title}"\n${plainText(essay).slice(0, 6000)}\n\nTask, ${SPEAK.secs} seconds: ${SPEAK.ask} Suggested shape: ${SPEAK.shape}\nWhat they said: "${input}"\n\nJudge structure, clarity and persuasion. Score out of 10, give two specific fixes that quote their own words, then rewrite it to be spoken aloud in the same time, keeping their voice.`,
+          "You are a direct, encouraging speaking coach. Plain words. No flattery.",
+          schema
+        );
+        out.innerHTML = `
+          <div class="flex items-center justify-between font-mono text-[11px]">
+            <span class="uppercase tracking-widest text-red">Your coach</span>
+            <span class="text-muted">${esc(res.score)}</span>
+          </div>
+          <p class="text-xs text-soft leading-relaxed">${esc(res.critique)}</p>
+          <div class="border-l-2 border-red pl-4 py-1">
+            <p class="font-serif text-base text-ink leading-relaxed">“${esc(res.sharpenedPitch)}”</p>
+          </div>
+        `;
+      } catch (e) {
+        out.innerHTML = `<p class="text-xs text-red">${esc(aiError(e))}</p>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Coach me';
+      }
+    }
+
+    async function refreshBriefWithGemini(essayId) {
+      const essay = state.essays.find(e => e.id === essayId);
+      const btn = document.getElementById('refresh-brief-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Distilling...'; }
+
+      const bodyText = essay.sections.map(s => `${s.heading}\n${s.paragraphs.join('\n')}`).join('\n\n');
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          takeaway: { type: "STRING" },
+          tradeoffs: { type: "ARRAY", items: { type: "STRING" } },
+          lens: { type: "STRING" },
+          talkingPoints: { type: "ARRAY", items: { type: "STRING" } }
+        },
+        required: ["takeaway", "tradeoffs", "lens", "talkingPoints"]
+      };
+
+      try {
+        const res = await callGemini(
+          `Distill "${essay.title}" (${essay.pillar}) into an Executive Brief:\n\n${bodyText.slice(0, 4500)}`,
+          "Return a 3-sentence takeaway, 2 trade-offs/counterarguments, 1 named mental model/lens, and 2 conversation-ready talking points.",
+          schema
+        );
+        essay.brief = res;
+        saveState();
+        renderArticleOfTheDay();
+        showToast('Executive Brief updated');
+      } catch (e) {
+        showToast(aiError(e));
+        if (btn) { btn.disabled = false; btn.textContent = essay.brief ? 'Regenerate' : 'Generate with AI'; }
+      }
+    }
+
+    function rateEssay(essayId, rating) {
+      const essay = state.essays.find(e => e.id === essayId);
+      if (!essay) return;
+      state.feedback[essayId] = rating;
+      const p = state.pillars.find(x => x.id === essay.pillar);
+      if (p) {
+        const delta = rating === 'used' ? 4 : rating === 'useful' ? 2 : -2;
+        p.weight = Math.max(2, (p.weight || 10) + delta);
+      }
+      saveState();
+      renderArticleOfTheDay();
+      showToast(`Noted. Folio will use that when it picks`);
+    }
+
+    // =========================================================================
+    // 9. STUDIO MENU (=) — 4 TABS: SHELF | SAVED LINES | PROGRESS | FOCUS
+    // =========================================================================
+    function openStudioMenu(tab = null) {
+      if (tab) activeStudioTab = tab;
+      closeAllDockPopovers();
+      closeHighlightsDrawer();
+      document.getElementById('studio-menu').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      switchStudioTab(activeStudioTab);
+    }
+
+    function closeStudioMenu() {
+      document.getElementById('studio-menu').classList.add('hidden');
+      document.body.style.overflow = '';
+      renderRail();
+    }
+
+    function switchStudioTab(tab) {
+      activeStudioTab = tab;
+      document.querySelectorAll('.studio-tab').forEach(b => {
+        const isAct = b.id === `studio-tab-${tab}`;
+        b.style.borderColor = isAct ? 'var(--red)' : 'transparent';
+        b.className = `studio-tab py-3 text-xs font-medium border-b-2 transition whitespace-nowrap ${isAct ? 'text-ink' : 'text-muted hover:text-ink'}`;
+      });
+      renderStudioTab();
+      renderRail();
+      document.getElementById('studio-content').scrollTop = 0;
+    }
+
+    function selectArticleFromStudio(essayId) {
+      state.activeEssayId = essayId;
+      saveState();
+      renderArticleOfTheDay();
+      closeStudioMenu();
+      goToPlace();
+    }
+
+    function renderStudioTab() {
+      const wrap = document.getElementById('studio-content');
+
+      if (activeStudioTab === 'shelf') {
+        const show = { ALL: () => true, UNREAD: e => !state.finished[e.id], DONE: e => !!state.finished[e.id] };
+        const topics = state.pillars.filter(p => state.essays.some(e => e.pillar === p.id));
+        if (!show[shelfFilter] && !topics.some(p => p.id === shelfFilter)) shelfFilter = 'ALL';
+        const listed = state.essays.filter(show[shelfFilter] || (e => e.pillar === shelfFilter));
+        const chip = (id, name) => `<button onclick="shelfFilter=${js(id)}; renderStudioTab()" ${shelfFilter === id ? 'aria-current="true"' : ''} class="pb-1 border-b-2 ${shelfFilter === id ? 'border-red text-ink' : 'border-transparent text-muted hover:text-ink'}">${esc(name)}</button>`;
+        const options = state.pillars.map(p => `<option value="${esc(p.id)}" ${p.id === shelfFilter ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+        wrap.innerHTML = `
+          <div class="page">
+            <div class="flex items-end justify-between gap-6 mb-10">
+              <h1>Shelf</h1>
+              <div class="flex gap-3">
+                <button onclick="toggleNewReadMode('ai')" id="nr-btn-ai" class="btn">Commission with AI</button>
+                <button onclick="toggleNewReadMode('paste')" id="nr-btn-paste" class="btn">Paste a read</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-4 -mt-4 mb-8 text-[13px] text-soft">
+              <span>${esc(noteText) || (state.lookedOn === morningKey() ? 'Up to date for today' : '')}</span>
+              <button onclick="findReads(true)" class="font-medium text-ink hover:text-red">Find more now</button>
+            </div>
+            <div id="nr-mode-ai" class="hidden mb-12 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <input id="comm-topic" type="text" placeholder="A topic or a provocation" class="field sm:col-span-2" />
+                <select id="comm-pillar" class="field">${options}</select>
+              </div>
+              <div class="flex justify-end"><button id="comm-submit-btn" onclick="commissionEssayWithGemini()" class="btn red">Commission essay</button></div>
+            </div>
+            <div id="nr-mode-paste" class="hidden mb-12 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <input id="paste-title" type="text" placeholder="Title" class="field sm:col-span-2" />
+                <select id="paste-pillar" class="field">${options}</select>
+              </div>
+              <textarea id="paste-body" rows="8" placeholder="Paste the article. Leave a blank line between paragraphs." class="field font-serif text-base leading-relaxed"></textarea>
+              <div class="flex justify-end"><button onclick="savePastedArticle()" class="btn red">Save and read</button></div>
+            </div>
+            <div class="flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-medium mb-8">${chip('ALL', 'All')}${chip('UNREAD', 'Unread')}${topics.map(p => chip(p.id, p.name)).join('')}${chip('DONE', 'Finished')}</div>
+            <div class="border-b border-rule">
+              ${!listed.length ? '<p class="font-serif text-xl text-soft border-t border-rule py-8">Nothing here yet.</p>' : listed.map(e => {
+                const at = Math.round((state.scroll[e.id] || 0) * 100);
+                const lines = state.highlights.filter(h => h.essayId === e.id).length;
+                return `
+                  <div onclick="selectArticleFromStudio('${e.id}')" class="read-row">
+                    <div class="art">${molten(e.id)}</div>
+                    <div class="min-w-0">
+                      <h3>${esc(e.title)}</h3>
+                      <div class="label mt-1.5"><span class="text-red">${esc(e.pillar)}</span> · ${e.source ? esc(e.source) + ' · ' : ''}${minutes(e)} min${lines ? ` · ${lines} saved` : ''}</div>
+                    </div>
+                    <div class="label flex items-center gap-5">
+                      ${DEFAULT_ESSAYS.some(d => d.id === e.id) ? '' : `<button onclick="event.stopPropagation(); removeEssay('${e.id}')" class="hover:text-red">Remove</button>`}
+                      <span>${e.id === state.daily?.id && !dailyDone() ? (dailyWaiting() ? 'Waiting' : 'Today') : state.finished[e.id] ? 'Read' : at > 5 ? at + '%' : e.added === morningKey() ? 'New' : ''}</span>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+            <h2 class="font-serif text-[28px] text-ink mt-20 mb-2">Where reads come from</h2>
+            <p class="text-[13px] text-soft mb-6">Each morning, once you have finished the last one, Folio adds up to three of the best-argued essays it can find, on any subject. When there are good ones, that includes one from India and one by a writer widely shared on X.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-10">
+              ${[...SOURCES, ...state.sources.own].map(s => `<label class="flex items-baseline gap-3 py-2.5 border-t border-rule text-[14px] text-ink"><input type="checkbox" style="accent-color: var(--red)" ${state.sources.off.includes(s.url) ? '' : 'checked'} onchange="toggleSource(${js(s.url)})"><span>${esc(s.name)} <span class="text-muted">${esc(s.topic)}</span></span></label>`).join('')}
+            </div>
+            <div class="flex gap-3 mt-6"><input id="source-url" type="url" placeholder="Add a feed link, like https://example.com/feed" class="field"><button onclick="addSource()" class="btn">Add</button></div>
+          </div>
+        `;
+      }
+
+      // SAVED LINES
+      else if (activeStudioTab === 'highlights') {
+        const filtered = studioPillarFilter === 'ALL' ? state.highlights : state.highlights.filter(h => h.pillar === studioPillarFilter);
+        const chip = (id, name) => `<button onclick="studioPillarFilter=${js(id)}; renderStudioTab()" class="pb-1 border-b-2 ${studioPillarFilter === id ? 'border-red text-ink' : 'border-transparent text-muted hover:text-ink'}">${esc(name)}</button>`;
+        wrap.innerHTML = `
+          <div class="page">
+            <h1 class="mb-6">Saved lines</h1>
+            <div class="flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-medium mb-10">${chip('ALL', 'All')}${state.pillars.map(p => chip(p.id, p.name)).join('')}</div>
+            ${!filtered.length ? `<p class="font-serif text-xl text-soft border-t border-rule pt-8">Nothing saved here yet. Click a paragraph while you read to keep it.</p>` : filtered.map(h => `
+              <div class="border-t border-rule py-8">
+                <p class="font-serif text-[22px] text-ink leading-[1.5]" style="max-width: 44em; text-wrap: pretty">${esc(h.text)}</p>
+                <div class="label flex flex-wrap items-center gap-x-5 gap-y-1 mt-4">
+                  <span><span class="text-red">${esc(h.pillar)}</span> · ${esc(h.essayTitle)} · ${esc(h.date)}</span>
+                  <button onclick="copyText(${js(h.text)})" class="ml-auto hover:text-ink">Copy</button>
+                  <button onclick="state.highlights=state.highlights.filter(x=>x.id!=='${h.id}'); saveState(); renderStudioTab(); renderArticleOfTheDay();" class="hover:text-red">Remove</button>
+                </div>
+              </div>`).join('')}
+          </div>
+        `;
+      }
+
+      // PROGRESS AND FOCUS
+      else if (activeStudioTab === 'progress') wrap.innerHTML = progressHTML();
+      else if (activeStudioTab === 'focus') {
+        rollDay();
+        wrap.innerHTML = `
+          <div class="page">
+            <div class="heat -mx-6 rounded-[10px]">${molten('focus', 'cover')}<div style="padding: 190px 28px 24px">
+            <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
+              <div id="studio-timer-clock" class="font-serif text-ink" style="font-size: clamp(96px, 15vw, 176px); line-height: .8; letter-spacing: -.045em; font-variant-numeric: tabular-nums lining-nums"></div>
+              <div class="flex gap-3">
+                ${timerSeconds ? `<button onclick="resetFocusTimer()" class="btn">Reset</button>` : ''}
+                <button onclick="toggleFocusTimer()" class="btn red">${isTimerRunning ? 'Pause' : timerSeconds && timerSeconds < FOCUS_SECONDS ? 'Resume' : 'Start focus hour'}</button>
+              </div>
+            </div>
+            <div class="phases"><i></i><i></i><i></i><i></i></div>
+            <div class="flex justify-between label mt-3"><span>Warm up, 5 min</span><span>Deep read, 35</span><span>Recall, 15</span><span>Close, 5</span></div>
+            </div></div>
+            <p class="font-serif text-[21px] text-ink mt-14">${state.minutesLoggedToday ? `${state.minutesLoggedToday} focused ${state.minutesLoggedToday === 1 ? 'minute' : 'minutes'} today.` : 'No focused minutes yet today.'}</p>
+            <button onclick="switchStudioTab('progress')" class="btn mt-5">See my progress</button>
+          </div>
+        `;
+        updateTimerDisplays();
+      }
+    }
+
+    // =========================================================================
+    // 10. COMMISSIONING & PASTING
+    // =========================================================================
+    function toggleNewReadMode(mode) {
+      for (const m of ['ai', 'paste']) {
+        document.getElementById(`nr-mode-${m}`).classList.toggle('hidden', m !== mode);
+        document.getElementById(`nr-btn-${m}`).style.borderColor = m === mode ? 'var(--red)' : '';
+      }
+      document.getElementById(mode === 'ai' ? 'comm-topic' : 'paste-title').focus();
+    }
+
+    function savePastedArticle() {
+      const title = document.getElementById('paste-title').value.trim();
+      const pillar = document.getElementById('paste-pillar').value;
+      const body = document.getElementById('paste-body').value.trim();
+      if (!title || !body) { showToast('Enter both a title and article text'); return; }
+
+      const paragraphs = body.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+      const newEssay = {
+        id: 'essay-paste-' + Date.now(),
+        pillar,
+        title,
+        subtitle: paragraphs[0].slice(0, 140) + (paragraphs[0].length > 140 ? '...' : ''),
+        author: 'Local Clip',
+        readTime: Math.max(5, Math.round(body.split(/\s+/).length / 200)),
+        footnotes: {},
+        sections: [{ id: 'sec-1', roman: 'I', heading: 'Essay', paragraphs }],
+        brief: null
+      };
+      state.essays.unshift(newEssay);
+      selectArticleFromStudio(newEssay.id);
+      showToast('Article saved and opened');
+    }
+
+    async function commissionEssayWithGemini() {
+      const pillar = document.getElementById('comm-pillar').value;
+      const topic = document.getElementById('comm-topic').value.trim();
+      if (!topic) { showToast('Enter a topic to commission'); return; }
+
+      const btn = document.getElementById('comm-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Commissioning...';
+
+      try {
+        const newEssay = await writeEssay(pillar, topic);
+        selectArticleFromStudio(newEssay.id);
+        showToast('Fresh essay commissioned');
+      } catch (e) {
+        showToast(aiError(e));
+        btn.disabled = false;
+        btn.textContent = 'Commission essay';
+      }
+    }
+
+    // =========================================================================
+    // 11. SCROLL BEHAVIOR, CLIPBOARD & TOAST
+    // =========================================================================
+    function copyText(text) {
+      native('copy', { text }).then(() => showToast('Copied to clipboard'));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('-translate-y-4', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('-translate-y-4', 'opacity-0'), 2200);
+    }
+
+    function removeEssay(id) {
+      const essay = state.essays.find(e => e.id === id);
+      if (!confirm(`Remove “${essay.title}” from your library?`)) return;
+      state.essays = state.essays.filter(e => e.id !== id);
+      delete state.scroll[id];
+      delete state.finished[id];
+      saveState();
+      renderArticleOfTheDay();
+      renderStudioTab();
+    }
+
+    function addRead(title, body) {
+      openStudioMenu('shelf');
+      toggleNewReadMode('paste');
+      document.getElementById('paste-title').value = title;
+      document.getElementById('paste-body').value = body;
+      document.getElementById(title ? 'paste-body' : 'paste-title').focus();
+    }
+
+    function savedLinesMarkdown() {
+      const groups = {};
+      state.highlights.forEach(h => (groups[h.essayTitle] ??= []).push(h));
+      return Object.entries(groups).map(([t, hs]) => `## ${t}\n\n` + hs.map(h => `> ${h.text.replace(/\n/g, '\n> ')}\n\n${h.pillar} · ${h.date}\n`).join('\n')).join('\n');
+    }
+
+    let placeTimer;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      clearTimeout(placeTimer);
+      lastTouch = Date.now();
+      placeTimer = setTimeout(() => {
+        const room = document.documentElement.scrollHeight - innerHeight;
+        state.scroll[state.activeEssayId] = room > 0 ? scrollY / room : 0;
+        const brief = document.getElementById('sec-brief');       // reaching the brief means the essay is read
+        if (brief && scrollY > 0 && brief.getBoundingClientRect().top < innerHeight * 0.6) finishEssay(state.activeEssayId);
+        saveState();
+      }, 700);
+      const pastCover = y > window.innerHeight * 0.65;
+
+      // Toggle top bar between cover mode ("folio.") and reading mode ("←" + progress)
+      document.getElementById('brand-wordmark').classList.toggle('hidden', pastCover);
+      document.getElementById('scroll-top-btn').classList.toggle('hidden', !pastCover);
+      document.getElementById('reading-meta').classList.toggle('hidden', !pastCover);
+      document.getElementById('reading-meta').classList.toggle('flex', pastCover);
+      document.getElementById('top-bar').style.backgroundColor = pastCover ? 'var(--bg)' : 'transparent';
+
+      // Show floating bottom pill dock only when reading past the cover
+      document.getElementById('bottom-dock').classList.toggle('dock-hidden', !pastCover);
+      if (!pastCover) closeAllDockPopovers();
+      else markReadToday();
+
+      // Update reading percentage
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.round((y / docH) * 100)) : 0;
+      document.getElementById('top-progress-text').textContent = `${pct}%`;
+      followReading(pct);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#bottom-dock') && !e.target.closest('#rail') && !e.target.closest('.popover-card')) {
+        closeAllDockPopovers();
+      }
+      if (!e.target.closest('#footnote-popover') && !e.target.classList.contains('fn-trigger')) {
+        closeFootnote();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllDockPopovers();
+        closeFootnote();
+        closeHighlightsDrawer();
+        closeStudioMenu();
+      }
+    });
+
+    // =========================================================================
+    // 12. INITIALIZE
+    // =========================================================================
+    window.onload = function () {
+      layout();
+      pickForToday();
+      applyPrefs();
+      updateDockHighlightDot();
+      renderArticleOfTheDay();
+      goToPlace();
+      growLibrary();
+    };
+  </script>
+</body>
+</html>

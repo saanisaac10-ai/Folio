@@ -1,0 +1,10 @@
+@import "tailwindcss" source(none);
+@source "./index.html";
+@theme inline {
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Newsreader', 'New York', ui-serif, Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-ink: var(--ink); --color-soft: var(--ink-soft); --color-muted: var(--ink-muted);
+  --color-red: var(--red); --color-fill: var(--fill); --color-paper: var(--bg); --color-elevated: var(--bg-elevated);
+  --color-card: var(--bg-card); --color-rule: var(--rule);
+}
